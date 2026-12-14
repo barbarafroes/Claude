@@ -61,9 +61,9 @@ widget = {
     const cell = d => (d === LAUNCH ? (d <= today ? "#" : "*") : d < today ? "x" : d === today ? "#" : small ? "_" : " ");
     const runway = font => m(RUN.map(d => (small ? cell(d) : "[" + cell(d) + "]")).join(small ? " " : ""), font, "semibold", { color: W, label: "Dias até o lançamento" });
     const hero = n > 0
-      ? asciiNumber(n, small || f === "medium" ? 13 : 17)
+      ? m(n, 48, "bold", { contentTransition: "numericText", accentable: true, label: n + (n === 1 ? " dia" : " dias") })
       : m(n === 0 ? "É hoje!" : "No ar", small ? 20 : 34, "bold", { accentable: true });
-    const sub = m(n > 0 ? (n === 1 ? "dia" : "dias") + (small ? " p/ lançar" : " pro lançamento") : n === 0 ? "dia de lançar" : "há " + -n + (n === -1 ? " dia" : " dias"), small || f === "medium" ? 13 : 15, "semibold", { color: W2 });
+    const sub = m(n > 0 ? (n === 1 ? "dia" : "dias") + (small ? " p/ lançar" : " pro lançamento") : n === 0 ? "dia de lançar" : "há " + -n + (n === -1 ? " dia" : " dias"), small ? 13 : 15, "semibold", { color: W2 });
     const side = VStack({ align: "trailing", spacing: 4 }, m("( " + date.toUpperCase() + " )", 13, "medium", { color: W2 }), timer(17));
 
     if (small) return VStack(root, hero, Spacer({ minLength: 6, maxHeight: 6 }), sub, Spacer({ minLength: 4 }), runway(15));
