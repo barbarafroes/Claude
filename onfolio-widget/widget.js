@@ -35,11 +35,6 @@ const startMs = () => new Date(START_YMD[0], START_YMD[1] - 1, START_YMD[2]).get
 const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: INK, lineLimit: 1, ...o });
 const mono = (s, color = INK2) => t("( " + s + " )", 13, "medium", { design: "monospaced", textCase: "uppercase", color });
 
-// O logo: o O é um círculo com o asterisco, seguido de NFOLIO em traço fino.
-const logo = color => HStack({ spacing: 2, align: "center" },
-  ZStack({ width: 22, height: 22, label: "ONFOLIO" }, Circle({ fill: color }), Icon("asterisk", { font: 17, weight: "bold", color: { light: RED, dark: RED } })),
-  t("NFOLIO", 20, "light", { color }));
-
 widget = {
   layout: 2,
   initialState: {},
@@ -51,7 +46,7 @@ widget = {
     const root = { containerBackground: GLOW, tint: RED, color: INK, lineGap: 3, padding: 4, ...FULL, align: "leading", spacing: 0 }, gap = min => Spacer({ minLength: min });
     const value = n > 0 ? count(n, "dia") : n === 0 ? "É hoje!" : "No ar";
     const sub = n > 0 ? "pro lançamento" : n === 0 ? "dia de lançar" : "há " + count(-n, "dia");
-    const big = VStack({ align: "leading", spacing: 2 }, t(value, 34, "bold", { contentTransition: "numericText", accentable: true, minScale: 0.8 }), t(sub, f === "small" ? 13 : 15, "semibold", { color: INK }));
+    const big = VStack({ align: "leading", spacing: 2 }, t(value, f === "extraLarge" ? 48 : 34, "bold", { contentTransition: "numericText", accentable: true, minScale: 0.8 }), t(sub, f === "small" ? 13 : 15, "semibold", { color: INK }));
     const shortDate = sayDay(LAUNCH, loc, { day: "numeric", month: "short" }).replace(".", "");
     const timer = (font, color, o = {}) => Text({ date: launchMs(), style: "timer" }, { font, weight: "semibold", design: "monospaced", color, monospacedDigit: true, fixedSize: true, hidden: n <= 0, ...o });
 
@@ -62,9 +57,9 @@ widget = {
     const runway = (h, labels) => HStack({ spacing: 6, maxWidth: "infinity" }, RUN.map(d => VStack({ spacing: 4, maxWidth: "infinity" }, seg(d, h),
       labels ? t(partsOf(d).n, 13, d === LAUNCH || d === today ? "bold" : "regular", { color: d === LAUNCH || d === today ? W : W2, design: "monospaced" }) : null)));
 
-    if (f === "small") return VStack(root, logo(INK), gap(8), big, gap(8), runway(14, false));
+    if (f === "small") return VStack(root, big, gap(8), runway(16, false));
 
-    const head = HStack({ align: "top", spacing: 12 }, VStack({ align: "leading", spacing: 10 }, logo(INK), big), gap(0),
+    const head = HStack({ align: "top", spacing: 12 }, big, gap(0),
       VStack({ align: "trailing", spacing: 6 }, mono(shortDate), timer(17, INK)));
 
     if (f === "medium") return VStack(root, head, gap(10), runway(12, false));
@@ -72,7 +67,7 @@ widget = {
     const word = d => d === LAUNCH ? (d === today ? "hoje · lançamento" : d < today ? "lançado" : "lançamento") : d === today ? "hoje" : d < today ? "passou" : "em " + count(d - today, "dia");
     const mark = d => d === LAUNCH ? Icon("asterisk", { font: 17, weight: "bold", color: "#FF6B73", width: 24, label: "Lançamento" })
       : Icon(d < today ? "check-circle" : "circle", { font: 17, style: d <= today ? "fill" : "regular", color: d === today ? W : W2, width: 24, label: d < today ? "Passou" : d === today ? "Hoje" : "Por vir" });
-    const row = d => HStack({ spacing: 10, height: 34, maxWidth: "infinity" }, mark(d),
+    const row = d => HStack({ spacing: 10, height: f === "extraLarge" ? 44 : 34, maxWidth: "infinity" }, mark(d),
       t(cap(sayDay(d, loc, { weekday: "long", day: "numeric", month: "short" })), 15, d === today || d === LAUNCH ? "semibold" : "regular", { color: d < today ? W2 : W, ...LEFT }),
       t(word(d), 15, d === LAUNCH ? "semibold" : "regular", { color: d === LAUNCH ? "#FF6B73" : W2, fixedSize: true }));
     const panel = (...kids) => VStack({ align: "leading", spacing: 0, padding: 16, background: "#141213", cornerRadius: "concentric", maxWidth: "infinity", margin: { horizontal: -4, bottom: -4 } }, kids);
@@ -81,7 +76,7 @@ widget = {
 
     return VStack(root, head, gap(12), panel(runway(10, false), Spacer({ minLength: 10, maxHeight: 10 }), VStack({ spacing: 0 }, RUN.map(row)),
       Spacer({ minLength: 16, maxHeight: 16 }),
-      VStack({ align: "leading", spacing: 8 }, mono(n > 0 ? "até o lançamento" : "kit on-folio no ar", W2),
+      VStack({ align: "leading", spacing: 8 }, mono(n > 0 ? "até o lançamento" : "no ar", W2),
         n > 0 ? timer(34, W, { weight: "bold" }) : t(cap(sayDay(LAUNCH, loc, { weekday: "long", day: "numeric", month: "long" })), 28, "bold", { color: W, minScale: 0.8 }),
         Progress({ timerInterval: [startMs(), launchMs()], tint: "#FF6B73" }))));
   },
