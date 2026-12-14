@@ -34,9 +34,10 @@ const daysFrom = (first, n) => Array.from({ length: n }, (_, i) => first + i);
 const midnights = (now, n = 3) => Array.from({ length: n }, (_, i) => { const d = new Date(now); return { at: new Date(d.getFullYear(), d.getMonth(), d.getDate() + i + 1).getTime() + 1000, state: {} }; });
 
 const P = (light, dark) => ({ light, dark });
-const S = system({ ground: P("#005A60", "#064349"), well: P("#00474D", "#043238"), ink: P("#FFFFFF", "#FFFFFF"), gray: P("#FFFFFFB3", "#FFFFFFB3"), accent: P("#FFDDB8", "#FFD2A3"), muted: P("#FFFFFFB0", "#FFFFFF91") });
+// Identidade ON-Folio: fundo papel #F4F2EE, tinta #111111, suave #E7E3DC, acento #E8452C. No escuro: fundo tinta, letras papel.
+const S = system({ ground: P("#F4F2EE", "#111111"), well: P("#E7E3DC", "#222222"), ink: P("#111111", "#F4F2EE"), gray: P("#111111B3", "#F4F2EEB3"), accent: P("#C2341D", "#FF6B4F"), muted: P("#1111119E", "#F4F2EE8C") });
 const { t, second, hero, box, root: base } = S;
-const ACC = S.accent, TRACK = { color: "#FFFFFF", opacity: 0.2 }, LEFT = { maxWidth: "infinity", frameAlign: "leading" };
+const ACC = S.accent, TRACK = { color: P("#111111", "#F4F2EE"), opacity: 0.15 }, FILL = "#E8452C", LEFT = { maxWidth: "infinity", frameAlign: "leading" };
 const LAUNCH = dayAt(...LAUNCH_YMD), START = dayAt(...START_YMD), RUN = daysFrom(START, LAUNCH - START + 1);
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const launchMs = () => new Date(LAUNCH_YMD[0], LAUNCH_YMD[1] - 1, LAUNCH_YMD[2]).getTime();
@@ -58,8 +59,8 @@ widget = {
 
     // A pista: 1 cápsula por dia até o lançamento. Passou: meia cor. Hoje: cheia. Por vir: trilho. Lançamento: contorno.
     const seg = (d, h) => ZStack({ maxWidth: "infinity", height: h },
-      Capsule({ fill: d <= today ? ACC : TRACK, opacity: d < today && d !== LAUNCH ? 0.5 : 1 }),
-      d === LAUNCH && d > today ? Capsule({ stroke: ACC, lineWidth: 2 }) : null);
+      Capsule({ fill: d <= today ? FILL : TRACK, opacity: d < today && d !== LAUNCH ? 0.5 : 1 }),
+      d === LAUNCH && d > today ? Capsule({ stroke: FILL, lineWidth: 2 }) : null);
     const runway = (h, labels) => HStack({ spacing: 6, maxWidth: "infinity" }, RUN.map(d => VStack({ spacing: 4, maxWidth: "infinity" }, seg(d, h),
       labels ? t(partsOf(d).n, 13, d === LAUNCH || d === today ? "bold" : "regular", { color: d === LAUNCH ? ACC : d === today ? S.ink : S.muted }) : null)));
 
@@ -83,7 +84,7 @@ widget = {
     const live = box({ spacing: 8, maxWidth: "infinity", margin: { horizontal: -4, bottom: -4 }, padding: 16 },
       second(n > 0 ? "Até o lançamento" : "O ONFOLIO está no ar", 15),
       n > 0 ? timer(34, { weight: "bold", hidden: false }) : t(longDate, 28, "bold", { minScale: 0.8 }),
-      Progress({ timerInterval: [startMs(), launchMs()], tint: ACC }));
+      Progress({ timerInterval: [startMs(), launchMs()], tint: FILL }));
     return VStack(root, head, gap(16), runway(14, false), gap(16), rows, gap(16), live);
   },
 };

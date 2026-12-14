@@ -1,1 +1,32 @@
-{"skill": "933f79a6.89a52084", "harness": "1.1", "name": "Lançamento ONFOLIO", "prompt": "Widget de contagem regressiva para o lançamento do ONFOLIO, no dia 18/12.", "look": {"level": 4, "style": "Launch runway", "idea": "Quantos dias faltam para o ONFOLIO lançar", "hero": "Os dias que faltam", "archetype": "number", "palette": "flat teal, white ink, peach accent, deeper in dark", "type": "default, days bold"}, "hosts": [], "location": false, "settings": [], "connector": null, "updates": [{"kind": "clock", "origin": "asked", "words": "contagem regressiva", "every": 1440}, {"kind": "clock", "origin": "inferred", "every": "second"}]}
+{
+ "skill": "933f79a6.e50515b0",
+ "harness": "1.1",
+ "name": "Lançamento ONFOLIO",
+ "prompt": "Widget de contagem regressiva para o lançamento do ONFOLIO, no dia 18/12.",
+ "look": {
+  "level": 4,
+  "style": "Launch runway",
+  "idea": "Quantos dias faltam para o ONFOLIO lançar",
+  "hero": "Os dias que faltam",
+  "archetype": "number",
+  "palette": "ON-Folio: paper #F4F2EE, ink #111111, soft #E7E3DC, red-orange accent #E8452C; ink ground in dark",
+  "type": "default, days bold"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "asked",
+   "words": "contagem regressiva",
+   "every": 1440
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": "second"
+  }
+ ]
+}
