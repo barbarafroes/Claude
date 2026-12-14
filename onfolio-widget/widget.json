@@ -1,5 +1,5 @@
 {
- "skill": "933f79a6.2906fbee",
+ "skill": "933f79a6.a63ada9a",
  "harness": "1.1",
  "name": "Lançamento ONFOLIO",
  "prompt": "Widget de contagem regressiva para o lançamento do ONFOLIO, no dia 18/12.",
@@ -9,7 +9,7 @@
   "idea": "Quantos dias faltam para o ONFOLIO lançar",
   "hero": "Os dias que faltam",
   "archetype": "number",
-  "palette": "flat main pink #D63B45, white ink, deeper pink panel; dark twin #8E2A33",
+  "palette": "brand glow: light top, red #D8494B, near-black core; dark ink on light, white on dark; asterisk icon",
   "type": "default, days bold"
  },
  "hosts": [],
