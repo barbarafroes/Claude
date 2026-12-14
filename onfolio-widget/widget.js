@@ -1,4 +1,4 @@
-// Contagem regressiva para o lançamento do ONFOLIO, 18 de dezembro de 2026.
+// Contagem regressiva para o lançamento, 18 de dezembro de 2026. Estilo pixel: o degradê da marca em quadradinhos.
 const LAUNCH_YMD = [2026, 12, 18];   // vem uma vez: o ano é fixo
 const START_YMD = [2026, 12, 14];    // o dia em que a contagem começou
 
@@ -17,25 +17,36 @@ const dayOf = (when, zone) => {
 const partsOf = day => { const d = new Date(day * DAY); return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, n: d.getUTCDate(), weekday: d.getUTCDay() }; };
 const sayDay = (day, locale, options = { weekday: "short", month: "short", day: "numeric" }) => formatOf(locale, { ...options, timeZone: "UTC" }).format(new Date(day * DAY));
 const daysUntil = (when, now, zone) => dayOf(when, zone) - dayOf(now, zone);
-const count = (n, one, many = one + "s") => n + " " + (+n === 1 ? one : many);
 const daysFrom = (first, n) => Array.from({ length: n }, (_, i) => first + i);
 const midnights = (now, n = 3) => Array.from({ length: n }, (_, i) => { const d = new Date(now); return { at: new Date(d.getFullYear(), d.getMonth(), d.getDate() + i + 1).getTime() + 1000, state: {} }; });
 
-// Identidade ONFOLIO: o degradê que vai do branco, passa pelo vermelho e chega ao quase preto; letras brancas sobre o vermelho, rótulos em mono maiúsculo.
 const P = (light, dark) => ({ light, dark });
 const RED = "#D8494B", HOT = "#FF6B73", INK = P("#141414", "#FFFFFF"), INK2 = P("#141414B3", "#FFFFFFB3"), W = "#FFFFFF", W2 = "#FFFFFFB3";
-const GLOW = { light: { mesh: ["#F1EBED", "#EFD3E1", "#F1EBED", "#F1E4E7", "#EDBFC4", "#F1E4E7", "#C64549", "#212121", "#C64549"] },
-  dark: { mesh: ["#1C1A1B", "#221C1E", "#1C1A1B", "#4A1D23", "#8E2A33", "#4A1D23", "#7A2530", "#141213", "#7A2530"] } };   // o degradê da marca: claro em cima, vermelho, centro quase preto embaixo
-// O ícone da marca, sem o nome: um círculo com o asterisco no vermelho da marca.
-const badge = () => ZStack({ width: 30, height: 30, label: "Ícone do lançamento" }, Circle({ fill: INK }), Icon("asterisk", { font: 28, weight: "bold", color: RED }));
-
-const LEFT = { maxWidth: "infinity", frameAlign: "leading" };
+// O degradê da marca, de dentro para fora: centro quase preto, vermelho, rosa, papel. Cada faixa é uma volta de pixels.
+const RINGS = [
+  [0.30, P("#212121", "#141213")], [0.40, P("#4A2426", "#22141A")], [0.50, P("#A43C3D", "#5A1E23")], [0.60, P("#C64549", "#7A2530")],
+  [0.70, P("#D8494B", "#8E2A33")], [0.80, P("#DE6B76", "#6A2630")], [0.90, P("#EBB3C0", "#3A1D24")], [1.00, P("#EFD3E1", "#261C20")], [9, P("#F1EBED", "#1C1A1B")]];
+const DIGITS = ["111101101101111", "010110010010111", "111001111100111", "111001111001111", "101101111001001", "111100111001111", "111100111101111", "111001010010010", "111101111101111", "111101111001111"];
+const STAR = "1010101110111110111010101";   // o asterisco, em 5 x 5
 const LAUNCH = dayAt(...LAUNCH_YMD), START = dayAt(...START_YMD), RUN = daysFrom(START, LAUNCH - START + 1);
-const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const launchMs = () => new Date(LAUNCH_YMD[0], LAUNCH_YMD[1] - 1, LAUNCH_YMD[2]).getTime();
-const startMs = () => new Date(START_YMD[0], START_YMD[1] - 1, START_YMD[2]).getTime();
 const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: INK, lineLimit: 1, ...o });
 const mono = (s, color = INK2) => t("( " + s + " )", 13, "medium", { design: "monospaced", textCase: "uppercase", color });
+
+// O fundo: o brilho em pixels, com um xadrez nas bordas de cada faixa, como num pixel art.
+const K = 0.58;   // how wide the glow is: a share of the height
+const glow = (ctx, cell, cy) => {
+  const w = ctx.width, h = ctx.height, cols = Math.round(w / cell), rows = Math.round(h / cell), cw = w / cols, ch = h / rows, data = [];
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const d = Math.hypot(((i + 0.5) * cw - w / 2) / h * 0.9, ((j + 0.5) * ch - h * cy) / h) + ((i + j) % 2 ? 0.015 : -0.015);
+    data.push(RINGS.find(r => d < r[0] * K)[1]);
+  }
+  return Dots({ data, columns: cols, gap: 0.08, shape: "square", width: w, height: h });
+};
+const pixels = (bits, cols, px, color, label) => Dots({ data: [...bits].map(b => (b === "1" ? color : null)), columns: cols, gap: 0.12, shape: "square", width: cols * px, height: (bits.length / cols) * px, label });
+const number = (n, px) => { const s = String(n), rows = [0, 1, 2, 3, 4].map(r => [...s].map(c => DIGITS[+c].slice(r * 3, r * 3 + 3)).join("0")).join("");
+  return pixels(rows, s.length * 4 - 1, px, INK, s + (n === 1 ? " dia" : " dias")); };
+const star = px => pixels(STAR, 5, px, RED, "Asterisco");
 
 widget = {
   layout: 2,
@@ -45,41 +56,37 @@ widget = {
   relevantNow(ctx) { const n = daysUntil(LAUNCH, ctx.now, ctx.timeZone); return n === 0 || n === 1; },
   render(ctx) {
     const f = ctx.family, today = dayOf(ctx.now, ctx.timeZone), n = LAUNCH - today, loc = ctx.locale || "pt-BR";
-    const root = { containerBackground: GLOW, tint: RED, color: INK, lineGap: 3, padding: 4, ...FULL, align: "leading", spacing: 0 }, gap = min => Spacer({ minLength: min });
-    const value = n > 0 ? count(n, "dia") : n === 0 ? "É hoje!" : "No ar";
-    const sub = n > 0 ? "pro lançamento" : n === 0 ? "dia de lançar" : "há " + count(-n, "dia");
-    const big = VStack({ align: "leading", spacing: 2 }, t(value, f === "extraLarge" ? 48 : 34, "bold", { contentTransition: "numericText", accentable: true, minScale: 0.8 }), t(sub, f === "small" ? 13 : 15, "semibold", { color: INK }));
-    const shortDate = sayDay(LAUNCH, loc, { day: "numeric", month: "short" }).replace(".", "");
+    const small = f === "small", px = small ? 7 : f === "medium" ? 8 : 12;
+    const date = sayDay(LAUNCH, loc, { day: "numeric", month: "short" }).replace(".", "");
+    const hero = n > 0
+      ? VStack({ align: "leading", spacing: 6 }, HStack({ align: "bottom", spacing: 6, maxWidth: "infinity", frameAlign: "leading" }, number(n, px), t(n === 1 ? "dia" : "dias", small ? 15 : 17, "bold")), t("pro lançamento", small ? 13 : 15, "semibold"))
+      : VStack({ align: "leading", spacing: 4 }, t(n === 0 ? "É hoje!" : "No ar", small ? 28 : 34, "bold", { accentable: true }), t(n === 0 ? "dia do lançamento" : "há " + -n + (n === -1 ? " dia" : " dias"), small ? 13 : 15, "semibold"));
     const timer = (font, color, o = {}) => Text({ date: launchMs(), style: "timer" }, { font, weight: "semibold", design: "monospaced", color, monospacedDigit: true, fixedSize: true, hidden: n <= 0, ...o });
 
-    // A pista: 1 cápsula por dia até o lançamento. Passou: meia força. Hoje: cheia. Por vir: trilho. Lançamento: contorno.
-    const seg = (d, h) => ZStack({ maxWidth: "infinity", height: h },
-      Capsule({ fill: d <= today ? W : { color: W, opacity: 0.25 }, opacity: d < today && d !== LAUNCH ? 0.55 : 1 }),
-      d === LAUNCH && d > today ? Capsule({ stroke: W, lineWidth: 2 }) : null);
-    const runway = (h, labels) => HStack({ spacing: 6, maxWidth: "infinity" }, RUN.map(d => VStack({ spacing: 4, maxWidth: "infinity" }, seg(d, h),
-      labels ? t(partsOf(d).n, 13, d === LAUNCH || d === today ? "bold" : "regular", { color: d === LAUNCH || d === today ? W : W2, design: "monospaced" }) : null)));
+    // A pista: 1 pixel grande por dia. Passou: meio apagado. Hoje: aceso, com anel. Por vir: fraco. Lançamento: no vermelho da marca.
+    // Os dias antes do lançamento são pixels brancos (passou: meio, hoje: cheio com anel, por vir: fraco); o dia do lançamento é o asterisco.
+    const BEFORE = RUN.slice(0, -1);
+    const runway = size => HStack({ spacing: 0 }, Dots({ data: BEFORE.map(d => (d < today ? 0.5 : d === today ? 1 : 0.2)), color: W, empty: "#FFFFFF33", columns: BEFORE.length, gap: 0.3, shape: "square",
+      today: BEFORE.indexOf(today) >= 0 ? BEFORE.indexOf(today) : undefined, width: BEFORE.length * size * 1.3, height: size, label: "Dias até o lançamento" }),
+      ZStack({ width: size * 1.3, height: size }, pixels(STAR, 5, size / 5, today >= LAUNCH ? W : HOT, "Dia do lançamento")));
+    const labels = size => HStack({ spacing: 0, width: RUN.length * size * 1.3 }, RUN.map(d => t(partsOf(d).n, 13, d === LAUNCH || d === today ? "bold" : "regular", { color: d === LAUNCH || d === today ? W : W2, design: "monospaced", maxWidth: "infinity", textAlign: "center" })));
+    const center = { maxWidth: "infinity", frameAlign: "center" };
 
-    if (f === "small") return VStack(root, badge(), gap(8), big, gap(8), runway(14, false));
+    const cy = small ? 1.1 : f === "medium" ? 1.15 : f === "large" ? 1.1 : 1.05;
+    const layer = (...kids) => VStack({ align: "leading", spacing: 0, padding: 20, ...FULL }, kids);
+    const root = (...kids) => ZStack({ align: "topLeading", fullBleed: true, padding: 0, containerBackground: RINGS.at(-1)[1], tint: RED, color: INK, ...FULL }, glow(ctx, small ? 10 : 11, cy), layer(...kids));
 
-    const head = HStack({ align: "top", spacing: 12 }, VStack({ align: "leading", spacing: 10 }, badge(), big), gap(0),
-      VStack({ align: "trailing", spacing: 6 }, mono(shortDate), timer(17, INK)));
+    if (small) return root(hero, Spacer({ minLength: 4 }), HStack(center, runway(14)));
 
-    if (f === "medium") return VStack(root, head, gap(10), runway(12, false));
+    const head = HStack({ align: "top", spacing: 12 }, hero, Spacer({ minLength: 0 }),
+      VStack({ align: "trailing", spacing: 6 }, HStack({ spacing: 6, align: "center" }, star(3), mono(date)), timer(17, INK)));
+    if (f === "medium") return root(head, Spacer({ minLength: 4 }), HStack(center, runway(16)));
 
-    const word = d => d === LAUNCH ? (d === today ? "hoje · lançamento" : d < today ? "lançado" : "lançamento") : d === today ? "hoje" : d < today ? "passou" : "em " + count(d - today, "dia");
-    const mark = d => d === LAUNCH ? Icon("asterisk", { font: 17, weight: "bold", color: HOT, width: 24, label: "Lançamento" })
-      : Icon(d < today ? "check-circle" : "circle", { font: 17, style: d <= today ? "fill" : "regular", color: d === today ? W : W2, width: 24, label: d < today ? "Passou" : d === today ? "Hoje" : "Por vir" });
-    const row = d => HStack({ spacing: 10, height: f === "extraLarge" ? 44 : 33, maxWidth: "infinity" }, mark(d),
-      t(cap(sayDay(d, loc, { weekday: "long", day: "numeric", month: "short" })), 15, d === today || d === LAUNCH ? "semibold" : "regular", { color: d < today ? W2 : W, ...LEFT }),
-      t(word(d), 15, d === LAUNCH ? "bold" : "regular", { color: d === LAUNCH ? W : W2, fixedSize: true }));
-    const panel = (...kids) => VStack({ align: "leading", spacing: 0, padding: 16, background: "#212121", cornerRadius: "concentric", maxWidth: "infinity", margin: { horizontal: -4, bottom: -4 } }, kids);
+    const foot = HStack(center, runway(24));
+    if (f === "large") return root(head, Spacer({ minLength: 8 }), foot);
 
-    if (f === "large") return VStack(root, head, gap(12), panel(runway(10, false), Spacer({ minLength: 10, maxHeight: 10 }), VStack({ spacing: 0 }, RUN.map(row))));
-
-    return VStack(root, head, gap(12), panel(runway(10, false), Spacer({ minLength: 10, maxHeight: 10 }), VStack({ spacing: 0 }, RUN.map(row)),
-      Spacer({ minLength: 16, maxHeight: 16 }),
-      VStack({ align: "leading", spacing: 8 }, mono(n > 0 ? "até o lançamento" : "no ar", W2),
-        n > 0 ? timer(34, W, { weight: "bold" }) : t(cap(sayDay(LAUNCH, loc, { weekday: "long", day: "numeric", month: "long" })), 28, "bold", { color: W, minScale: 0.8 }),
-        Progress({ timerInterval: [startMs(), launchMs()], tint: HOT }))));
+    return root(head, Spacer({ minLength: 20, maxHeight: 28 }),
+      VStack({ align: "leading", spacing: 4 }, mono(n > 0 ? "até o lançamento" : "no ar"), n > 0 ? timer(34, INK, { weight: "bold" }) : t(date, 34, "bold")),
+      Spacer({ minLength: 16 }), foot);
   },
 };
