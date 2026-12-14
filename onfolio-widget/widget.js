@@ -23,9 +23,9 @@ const midnights = (now, n = 3) => Array.from({ length: n }, (_, i) => { const d 
 
 // Identidade ONFOLIO: o degradê que vai do branco, passa pelo vermelho e chega ao quase preto; letras brancas sobre o vermelho, rótulos em mono maiúsculo.
 const P = (light, dark) => ({ light, dark });
-const RED = "#E0434B", INK = P("#141414", "#FFFFFF"), INK2 = P("#141414B3", "#FFFFFFB3"), W = "#FFFFFF", W2 = "#FFFFFFB3";
-const GLOW = { light: { mesh: ["#F2F1F1", "#F1EBEE", "#F2F1F1", "#F1E4E7", "#EDBFC4", "#F1E4E7", "#B8303A", "#231F20", "#B8303A"] },
-  dark: { mesh: ["#1C1A1B", "#221C1E", "#1C1A1B", "#4A1D23", "#8E2A33", "#4A1D23", "#7A2530", "#141213", "#7A2530"] } };
+const RED = "#D63B45", INK = "#FFFFFF", INK2 = "#FFFFFFB3", W = "#FFFFFF", W2 = "#FFFFFFB3";
+const PINK = { light: "#D63B45", dark: "#8E2A33" }, DEEP = { light: "#B02F39", dark: "#5E1A21" };
+const GLOW = { linear: [PINK, PINK] };   // o rosa principal, chapado
 
 const LEFT = { maxWidth: "infinity", frameAlign: "leading" };
 const LAUNCH = dayAt(...LAUNCH_YMD), START = dayAt(...START_YMD), RUN = daysFrom(START, LAUNCH - START + 1);
@@ -65,12 +65,12 @@ widget = {
     if (f === "medium") return VStack(root, head, gap(10), runway(12, false));
 
     const word = d => d === LAUNCH ? (d === today ? "hoje · lançamento" : d < today ? "lançado" : "lançamento") : d === today ? "hoje" : d < today ? "passou" : "em " + count(d - today, "dia");
-    const mark = d => d === LAUNCH ? Icon("asterisk", { font: 17, weight: "bold", color: "#FF6B73", width: 24, label: "Lançamento" })
+    const mark = d => d === LAUNCH ? Icon("asterisk", { font: 17, weight: "bold", color: W, width: 24, label: "Lançamento" })
       : Icon(d < today ? "check-circle" : "circle", { font: 17, style: d <= today ? "fill" : "regular", color: d === today ? W : W2, width: 24, label: d < today ? "Passou" : d === today ? "Hoje" : "Por vir" });
     const row = d => HStack({ spacing: 10, height: f === "extraLarge" ? 44 : 34, maxWidth: "infinity" }, mark(d),
       t(cap(sayDay(d, loc, { weekday: "long", day: "numeric", month: "short" })), 15, d === today || d === LAUNCH ? "semibold" : "regular", { color: d < today ? W2 : W, ...LEFT }),
-      t(word(d), 15, d === LAUNCH ? "semibold" : "regular", { color: d === LAUNCH ? "#FF6B73" : W2, fixedSize: true }));
-    const panel = (...kids) => VStack({ align: "leading", spacing: 0, padding: 16, background: "#141213", cornerRadius: "concentric", maxWidth: "infinity", margin: { horizontal: -4, bottom: -4 } }, kids);
+      t(word(d), 15, d === LAUNCH ? "bold" : "regular", { color: d === LAUNCH ? W : W2, fixedSize: true }));
+    const panel = (...kids) => VStack({ align: "leading", spacing: 0, padding: 16, background: DEEP, cornerRadius: "concentric", maxWidth: "infinity", margin: { horizontal: -4, bottom: -4 } }, kids);
 
     if (f === "large") return VStack(root, head, gap(12), panel(runway(10, false), Spacer({ minLength: 10, maxHeight: 10 }), VStack({ spacing: 0 }, RUN.map(row))));
 
@@ -78,6 +78,6 @@ widget = {
       Spacer({ minLength: 16, maxHeight: 16 }),
       VStack({ align: "leading", spacing: 8 }, mono(n > 0 ? "até o lançamento" : "no ar", W2),
         n > 0 ? timer(34, W, { weight: "bold" }) : t(cap(sayDay(LAUNCH, loc, { weekday: "long", day: "numeric", month: "long" })), 28, "bold", { color: W, minScale: 0.8 }),
-        Progress({ timerInterval: [startMs(), launchMs()], tint: "#FF6B73" }))));
+        Progress({ timerInterval: [startMs(), launchMs()], tint: W }))));
   },
 };
