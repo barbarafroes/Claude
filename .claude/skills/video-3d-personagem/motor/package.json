@@ -1,0 +1,1 @@
+{ "name": "video-3d-personagem", "private": true, "dependencies": { "d3-delaunay": "6.0.6", "esbuild": "0.28.2", "three": "0.188.0" } }
