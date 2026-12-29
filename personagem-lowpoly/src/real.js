@@ -34,23 +34,24 @@ export function refina(R, K) {
   return out.map((a, i) => ({ c: V(a[0], a[1], a[2]), x: V(a[3], a[4], a[5]), z: V(a[6], a[7], a[8]), w: a[9], i: i / K }));
 }
 // relevo do rosto
-export function esculpe(g) {
+export function esculpe(g, op) {
+  const nz = op ? .72 : 1, lb = op ? .8 : 1;
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (z < .02) continue; let d = 0, sx = 0; const a = Math.abs(x);
-    const nk = Math.min(1, Math.max(0, (.036 - y) / .058)), below = y < -.024 ? Math.exp(-((y + .024) ** 2) / .00004) : 1; if (y < .045) d += (.004 + .017 * nk * nk) * Math.exp(-(x * x) / ((.0062 + .004 * nk) ** 2)) * below;
-    d += .0055 * G2(a - .0115, y + .026, .0055, .0055); d -= .002 * G2(a - .006, y + .0325, .003, .002);
-    d += .0052 * G2(x, y + .0555, .015, .0042) + .0068 * G2(x, y + .0665, .0135, .005) - .0045 * G2(x, y + .0608, .017, .0016) - .0025 * G2(x, y + .078, .018, .005) + .005 * G2(x, y + .1, .018, .012);
-    d -= .0085 * G2(a - .032, y - .019, .017, .0105); d += .003 * G2(a - .03, y - .043, .022, .007); d += .0035 * G2(a - .047, y + .016, .018, .016); d -= .003 * G2(a - .05, y + .055, .016, .02);
+    const nk = Math.min(1, Math.max(0, (.036 - y) / .058)), below = y < -.024 ? Math.exp(-((y + .024) ** 2) / .00004) : 1; if (y < .045) d += (.004 * nz + .017 * nk * nk * nz) * Math.exp(-(x * x) / (((.0062 + .004 * nk) * (op ? .88 : 1)) ** 2)) * below;
+    d += (op ? .0034 : .0055) * G2(a - (op ? .0092 : .0115), y + .026, .005, .005); d -= .002 * G2(a - .006, y + .0325, .003, .002);
+    d += .0052 * G2(x, y + .0555, .015 * lb, .0042) + .0068 * G2(x, y + .0665, .0135 * lb, .005) - .0045 * G2(x, y + .0608, .017 * lb, .0016) - .0025 * G2(x, y + .078, .018, .005) + .005 * G2(x, y + .1, .018, .012);
+    d -= .0085 * G2(a - .032, y - .019, .017, .0105); d += .003 * G2(a - .03, y - .043, .022, .007); d += .0035 * G2(a - .047, y + .016, .018, .016); d -= op ? 0 : .003 * G2(a - .05, y + .055, .016, .02);
     p.setXYZ(i, x + sx, y, z + d); }
   g.computeVertexNormals();
 }
-export function olhos(head, pele, mat) {
+export function olhos(head, pele, mat, op) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#EDE6E0'; g.fillRect(0, 0, 512, 256); const X = 128, Y = 128;
   let q = g.createRadialGradient(X, Y, 6, X, Y, 40); q.addColorStop(0, '#120a06'); q.addColorStop(.35, '#120a06'); q.addColorStop(.4, '#7a4a26'); q.addColorStop(.8, '#4a2a16'); q.addColorStop(.97, '#1a0e08'); q.addColorStop(1, 'rgba(26,14,8,0)'); g.fillStyle = q; g.beginPath(); g.arc(X, Y, 40, 0, 7); g.fill();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const glob = mat({ map: t, roughness: .08, clearcoat: 1 }), cil = mat({ color: '#0c0908', roughness: .6 });
-  for (const s of [-1, 1]) { const e = new THREE.Group(); e.position.set(s * .032, .019, .0745); head.add(e); const mk = (geo, m, rx = 0, ry = 0) => { const o = new THREE.Mesh(geo, m); o.rotation.set(rx, ry, 0); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; e.add(o); return o; };
-    mk(new THREE.SphereGeometry(.0128, 40, 28), glob); mk(new THREE.SphereGeometry(.0137, 40, 20, 0, Math.PI * 2, 0, 1.22), pele, .12); mk(new THREE.SphereGeometry(.0135, 40, 20, 0, Math.PI * 2, 2.02, 1.12), pele, 0);
-    const l = mk(new THREE.TorusGeometry(.0131, .00075, 8, 40, Math.PI * .9), cil, Math.PI / 2 + .12, 0); l.position.set(0, .0046, .0006); l.rotation.z = .16; }
+  for (const s of [-1, 1]) { const e = new THREE.Group(); e.position.set(s * .032, .019, op ? .0712 : .0745); if (op) { e.scale.setScalar(op.olho); e.rotation.z = s * .07; } head.add(e); const mk = (geo, m, rx = 0, ry = 0) => { const o = new THREE.Mesh(geo, m); o.rotation.set(rx, ry, 0); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; e.add(o); return o; };
+    mk(new THREE.SphereGeometry(.0128, 40, 28), glob); mk(new THREE.SphereGeometry(.0137, 40, 20, 0, Math.PI * 2, 0, op ? 1.13 : 1.22), pele, .12); mk(new THREE.SphereGeometry(.0135, 40, 20, 0, Math.PI * 2, 2.02, 1.12), pele, 0);
+    const l = mk(new THREE.TorusGeometry(.0133, op ? .0011 : .00075, 8, 40, Math.PI * .9), cil, Math.PI / 2 + .12, 0); l.position.set(0, op ? .0056 : .0046, .0006); l.rotation.z = .16; }
 }
 // céu, montanhas e nuvens em HDR
 function assa(renderer, w, h, fs, un = {}) {
