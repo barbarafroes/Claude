@@ -1,0 +1,5 @@
+{
+  "name": "painel-do-cliente",
+  "version": "0.1.0",
+  "description": "Cria e atualiza um painel de projeto para o designer mandar ao cliente por link: etapas, tarefas, aprovações, arquivos e pagamentos, publicado no Netlify do próprio designer."
+}
