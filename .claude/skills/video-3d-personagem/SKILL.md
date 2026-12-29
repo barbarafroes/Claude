@@ -40,6 +40,7 @@ As dependências são instaladas sozinhas na primeira vez. É preciso ter Node, 
 - Vertical 1080×1920, em loop: o último quadro encontra o primeiro.
 - Sem logo na roupa. Marcas reais viram versões sem logo.
 - Som só da ação (teclas, cliques, ambiente), sem música, salvo pedido.
+- Sons graves e naturais, nunca agudos. Ver "Sons de filme" em `referencias/situacao.md`.
 - Você não ouve o áudio. Diga isso e peça para a pessoa conferir.
 - O realista parece animação 3D de cinema, não filmagem de pessoa real. Diga isso se a expectativa for outra.
 - Textos para a pessoa em português simples.

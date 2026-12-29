@@ -17,10 +17,10 @@ const planos = [
   { inicio: 14.3, fim: 16.7, set: 'geladeira', camera: [[.2, 1.4, 1.55], [.14, 1.4, 1.48]], alvo: [[.03, 1.32, 0]], lente: 42, sombra: 3, foco: [.04, 1.45, .1], raio: .008 },
   { inicio: 16.7, fim: 19, set: 'caixa', camera: [[.42, 1.55, 2.35], [.34, 1.52, 2.22]], alvo: [[.03, 1.17, .3]], lente: 38, sombra: 3 },
   { inicio: 19, fim: 22, set: 'rua', volta: true, camera: [[.95, 1.75, -4.6], [.6, 1.6, -4.2]], alvo: [[.05, 1.0, 2]], lente: 44, sombra: 4, sol: 2.5 },
-  { inicio: 22, fim: 24.8, set: 'casa', camera: [[1.9, 1.6, 6.6], [1.6, 1.55, 6.2]], alvo: [[.1, 1.6, -1]], lente: 48, sombra: 6, sol: .35 },
-  { inicio: 24.8, fim: 27.4, set: 'quarto', camera: [[-.95, 1.72, 2.75], [-.88, 1.68, 2.62]], alvo: [[.62, 1.08, -.7]], lente: 52, sombra: 3 },
-  { inicio: 27.4, fim: 30, set: 'quarto', camera: [[1.78, 1.46, 1.12], MESA.a], alvo: [MESA.l, MESA.l], lente: 34, rosto: true, foco: [.04, 1.15, -.1] },
+  { inicio: 22, fim: 24.6, set: 'quarto', camera: [[-.95, 1.72, 2.75], [-.88, 1.68, 2.62]], alvo: [[.62, 1.08, -.7]], lente: 52, sombra: 3 },
+  { inicio: 24.6, fim: 27.2, set: 'quarto', camera: [[1.78, 1.46, 1.12], MESA.a], alvo: [MESA.l, MESA.l], lente: 34, rosto: true, foco: [.04, 1.15, -.1] },
 ];
+planos.forEach((p, i) => { p.n = i < 9 ? i : i + 1; }); // n = número da ação (a 9, chegada em casa, saiu do filme; a função casa() ficou para outros)
 const plano = t => planos.find(p => t >= p.inicio && t < p.fim) || planos[planos.length - 1];
 
 // ---------- mãos ----------
@@ -39,11 +39,11 @@ function passo(t, vel, alt) { const f = vel / 1.02, u0 = t * f, pes = [0, .5].ma
   pes[0].p[0] = -.055; pes[1].p[0] = .055; const sw = Math.sin(u0 * Math.PI * 2 - .4); return { pes, sw, bob: -.012 * Math.cos(u0 * Math.PI * 4) }; }
 const bracoSolto = (s, sw) => ({ ...solta(V(s * .20, .525 + .035 * Math.abs(sw), .06 + sw * .15), V(-s * .06, -1, .16 + sw * .35), V(s, .05, 0), .45), cotovelo: V(s * .25, -.2, -1) });
 function corpo(t) {
-  const p = plano(t), u = t - p.inicio, D = p.fim - p.inicio, i = planos.indexOf(p), dig = [teclando(-1, t), teclando(1, t)], sent = { pos: [.04, 0, -.27], giro: 0 };
+  const p = plano(t), u = t - p.inicio, D = p.fim - p.inicio, i = p.n, dig = [teclando(-1, t), teclando(1, t)], sent = { pos: [.04, 0, -.27], giro: 0 };
   const segura = (y, z, x = -.05) => pega(0, V(x, y, z), V(0, 1, .05), V(-1, 0, .1));
   // bebendo: eixo da lata inclina até o fundo subir
   const bebe = k => { const inc = mx(.25, 1.95, k), a = V(0, Math.cos(inc), -Math.sin(inc)), bc = V(.004, 1.128, .222), c = bc.clone().addScaledVector(a, -.062).add(V(0, .012 * k, 0)); return pega(0, c, a, V(-1, .0, .12)); };
-  if (i === 0) { const d = ss(1.45, 2.2, u); return { ...sent, maos: [misto(bebe(1), segura(.95, .30), d), colo(1)], cabeca: [mx(-.30, .16, d), mx(.12, .18, d), 0], rabo: [Math.sin(t * 1.4) * .01, d * .01] }; }
+  if (i === 0) { const d = ss(1.45, 2.2, u); return { ...sent, maos: [misto(bebe(1), segura(.95, .30), d), colo(1)], cabeca: [mx(-.30, .16, d), mx(.12, .18, d), 0], rabo: [Math.sin(t / 27.2 * Math.PI * 12) * .01, d * .01] }; }
   if (i === 1) { const joga = ss(1.35, 1.75, u), arm = ss(1.0, 1.35, u), volta = ss(1.95, 2.5, u); let m = misto(segura(.96, .30, -.07), segura(.99, .20, -.20), arm); m = misto(m, solta(V(-.50, .97, .16), V(-1, .05, .25), V(0, 1, .2), .15), joga); return { ...sent, maos: [misto(m, dig[0], volta), misto(colo(1), dig[1], volta)], cabeca: [mx(.2, .1, joga), mx(.0, -.65, joga * (1 - volta)), 0] }; }
   if (i === 2) return { ...sent, oculta: true };
   if (p.set === 'rua' || i === 4) { const c = carro(t), v = V(.36, 0, -.17).applyAxisAngle(V(0, 1, 0), c.giro); const vol = (s, k) => { const a = s * 1.15 + Math.sin(t * 1.3) * .05, e = V(Math.sin(a) * .165, Math.cos(a) * .15, -Math.cos(a) * .075), n = V(0, .42, -.9); return { ...solta(V(0, .925, .515).add(e).add(V(s * .02, -.035, -.075)), V(-s * .25, .45, .8), V(s * .75, .55, -.25), .95) }; };
@@ -51,12 +51,13 @@ function corpo(t) {
   if (i === 5) { const v = 1.05, w = passo(t, v, ALT); return { pos: [.05, w.bob, -1.6 + u * v], alt: ALT, giro: 0, pes: w.pes, maos: [bracoSolto(-1, -w.sw), bracoSolto(1, w.sw)], cabeca: [.03, .35 * Math.sin(u * 1.5), 0], rabo: [w.sw * .025, .008 * Math.sin(u * 12)] }; }
   const pe = { alt: ALT, pes: [{ p: [-.075, .06 - ALT, .02] }, { p: [.075, .06 - ALT, .0] }] };
   if (i === 6) { const k = ss(.5, 1.1, u), r = ss(1.35, 1.9, u), alvo = pega(0, V(-.05, 1.007 - ALT, .54), V(0, 1, 0), V(-1, 0, -.25)), m = misto(misto(bracoSolto(-1, 0), alvo, k), segura(.86, .30), r); return { pos: [.04, 0, -.1], ...pe, giro: 0, maos: [m, solta(V(.30, .80, .26), V(.2, .15, 1), V(.6, .7, -.2), .8)], cabeca: [mx(.05, .18, k), mx(.0, -.08, k), .03] }; }
-  if (i === 7) { const k = ss(.2, .8, u), v = ss(.95, 1.3, u); return { pos: [.04, 0, -.18], ...pe, giro: 0, maos: [misto(misto(segura(.86, .30), segura(.981 - ALT, .43, -.10), k), solta(V(-.16, .80, .26), V(.1, -.1, 1), V(-.7, .7, 0), .5), v), misto(bracoSolto(1, 0), solta(V(.17, .80, .36), V(.05, -.1, 1), V(0, 1, 0), .4), ss(.7, 1.3, u))], cabeca: [.24, .12, 0] }; }
+  if (i === 7) { const k = ss(.2, .8, u), v = ss(.95, 1.3, u); return { pos: [.04, 0, -.04], ...pe, giro: 0, maos: [misto(misto(segura(.86, .30), segura(.981 - ALT, .43, -.10), k), solta(V(-.16, .80, .26), V(.1, -.1, 1), V(-.7, .7, 0), .5), v), misto(bracoSolto(1, 0), solta(V(.17, .80, .36), V(.05, -.1, 1), V(0, 1, 0), .4), ss(.7, 1.3, u))], cabeca: [.24, .12, 0] }; }
   if (i === 9) { const v = 1.05, w = passo(t, v, ALT); return { pos: [-.15, w.bob, 1.9 - u * v], alt: ALT, giro: Math.PI, pes: w.pes, maos: [pega(0, V(-.2, .84, .26), V(0, 1, .05), V(-1, 0, .1)), bracoSolto(1, w.sw)], cabeca: [.02, .25 * ss(.3, 1.2, u), 0], rabo: [w.sw * .03, .008 * Math.sin(u * 12)] }; }
-  if (i === 10) { const a = ss(1.15, 2.3, u), g = -Math.PI / 2 * (1 - ss(.75, 1.4, u)), x = mx(1.35, .04, ez(cl(u / 1.25) * .5 + .0) * 2 > 1 ? 1 : cl(u / 1.2)), w = passo(t, 1.05, ALT * (1 - a)), ps = ss(.95, 1.25, u), alt = ALT * (1 - a), z = mx(-.02, -.27, a), fix = [[-.11, .06 - alt, .47 - (z + .27)], [.11, .06 - alt, .41 - (z + .27)]]; return { pos: [x, 0, mx(.0, z, 1)], alt, giro: g, pes: w.pes.map((q, k) => ({ p: q.p.map((v, j) => mx(v, fix[k][j], j === 2 ? ps * (a * .85 + .15) : ps)), toe: q.toe * (1 - ps) })), maos: [segura(.95 - .04 * a, .30), misto(bracoSolto(1, w.sw * (1 - ps)), colo(1), a)], cabeca: [.08, .1, 0], rabo: [w.sw * .02 * (1 - ps), .02 * a * (1 - a)] }; }
+  if (i === 10) { const a = ss(1.15, 2.3, u), g = -Math.PI / 2 * (1 - ss(.75, 1.4, u)), x = mx(1.35, .04, ez(cl(u / 1.25) * .5 + .0) * 2 > 1 ? 1 : cl(u / 1.2)), w = passo(t, 1.05, ALT * (1 - a)), ps = ss(.95, 1.25, u), alt = ALT * (1 - a), z = mx(-.13, -.27, a), fix = [[-.11, .06 - alt, .47 - (z + .27)], [.11, .06 - alt, .41 - (z + .27)]]; return { pos: [x, 0, mx(.0, z, 1)], alt, giro: g, pes: w.pes.map((q, k) => ({ p: q.p.map((v, j) => mx(v, fix[k][j], j === 2 ? ps * (a * .85 + .15) : ps)), toe: q.toe * (1 - ps) })), maos: [segura(.95 - .04 * a, .30), misto(bracoSolto(1, w.sw * (1 - ps)), colo(1), a)], cabeca: [.08, .1, 0], rabo: [w.sw * .02 * (1 - ps), .02 * a * (1 - a)] }; }
   const ab = ss(.25, .5, u) * (1 - ss(.75, 1.0, u)), b = ss(1.0, 1.55, u), inc = ss(1.4, 2.6, u); const abre = solta(V(.045, 1.055, .235), V(-.55, -.25, .75), V(.3, .8, -.3), .55);
-  return { ...sent, maos: [misto(segura(.95, .30), bebe(mx(.2, 1, inc)), b), misto(colo(1), abre, ab)], cabeca: [mx(.18, -.30, inc), .12, 0], rabo: [Math.sin(t * 1.4) * .01, 0] };
+  return { ...sent, maos: [misto(segura(.95, .30), bebe(mx(.2, 1, inc)), b), misto(colo(1), abre, ab)], cabeca: [mx(.18, -.30, inc), .12, 0], rabo: [Math.sin(t / 27.2 * Math.PI * 12) * .01, 0] };
 }
+const PASSOS = (a, b) => { const l = [], d = .5 * 1.02 / 1.05; for (let n = Math.ceil(a / d); n * d < b; n++) l.push(['passo', +(n * d).toFixed(3), n % 2]); return l; };
 function carro(t) { const p = plano(t), u = t - p.inicio; if (p.set === 'fachada') return { x: mx(6.2, .35, 1 - (1 - cl(u / 1.7)) ** 2.2), z: 1.1, giro: -Math.PI / 2 }; if (p.set === 'casa') return { x: 2.35, z: .5, giro: Math.PI + .22 }; return { x: 0, z: 0, giro: 0 }; }
 
 // ---------- lata ----------
@@ -118,7 +119,7 @@ function quarteirao(pai, lado, L) { // fachadas de um período de rua
 function rua(pai, L, n) { const { add, box, mat, THREE, tex, noise, blotch } = C, asf = tex(256, 256, (g, w, h) => { g.fillStyle = '#3b3b40'; g.fillRect(0, 0, w, h); blotch(g, w, h, 26, 'rgba(20,20,24,.4)', 34); blotch(g, w, h, 16, 'rgba(110,105,105,.25)', 26); noise(g, w, h, 46); }, [4, 4 * n]), cal = tex(64, 64, (g, w, h) => { g.fillStyle = '#9d948b'; g.fillRect(0, 0, w, h); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if ((x + y) % 2) { g.fillStyle = '#6f6966'; g.fillRect(x * 16, y * 16, 16, 16); } g.fillStyle = 'rgba(30,26,26,.6)'; for (let i = 0; i < 4; i++) { g.fillRect(0, i * 16, w, .7); g.fillRect(i * 16, 0, .7, h); } noise(g, w, h, 26); }, [2, L * n / 1.6]);
   const fx = new THREE.Group(); pai.add(fx); const a = new THREE.Mesh(new THREE.PlaneGeometry(10.4, L * n), new THREE.MeshPhysicalMaterial({ map: asf, roughness: .85, clearcoat: .06, clearcoatRoughness: .5 })); a.rotation.x = -Math.PI / 2; a.receiveShadow = true; fx.add(a); for (const s of [-1, 1]) { add(fx, box(2.4, .16, L * n), mat({ map: cal }), [s * 6.3, .08, 0]); add(fx, box(.14, .17, L * n), mat({ color: '#b9b2a8' }), [s * 5.14, .085, 0]); } return fx; }
 
-const amb = { quarto(G) { quarto(G); }, rua(G) { cidade(G); }, fachada(G) { fachada(G); }, loja(G) { loja(G); }, casa(G) { casa(G); } };
+const amb = { quarto(G) { quarto(G); }, rua(G) { cidade(G); }, fachada(G) { fachada(G); }, loja(G) { loja(G); } };
 function cidade(G) { const { THREE, rnd, add, box, mat } = C, L = 34, n = 5, mv = new THREE.Group(); G.add(mv); P.mv = mv; P.L = L; const um = new THREE.Group(); rua(um, L, 1); quarteirao(um, 1, L); quarteirao(um, -1, L); const br = mat({ color: '#E8E1D2', roughness: .6 }), am = mat({ color: '#E0A93A', roughness: .6 }); for (let z = -L / 2 + 1; z < L / 2; z += 3.4) add(um, box(.13, .008, 1.7), am, [2.1, .005, z]).castShadow = false; for (const s of [-1, 1]) for (const z of [-11, 2, 13]) { palmeira(um, s * 5.75, z + s * 2, 5 + rnd() * 1.6); poste(um, s * 5.45, z + 5.5, -s); } for (let x = -4.6; x < 4.8; x += .95) add(um, box(.5, .008, 2.4), br, [x, .005, -L / 2 + 9]).castShadow = false; for (const [x, z, c, r] of [[-4.1, -5, '#2E5D6B', 0], [-4.1, 10, '#D9C9A8', 0]]) { const k = P.par = P.par || {}; const q = fazCarro(c, false); q.position.set(x, 0, z); q.rotation.y = Math.PI; um.add(q); } for (let i = 0; i < n; i++) { const c = i ? um.clone() : um; c.position.z = (i - 2) * L; mv.add(c); }
   // fim da rua: silhueta da cidade
   const sk = C.tex(1024, 256, (g, w, h) => { g.scale(4, 4); w /= 4; h /= 4; g.clearRect(0, 0, w, h); for (let l = 0; l < 2; l++) for (let x = 0; x < w;) { const q = 5 + rnd() * 12, e = 12 + rnd() * (l ? 24 : 46); g.fillStyle = l ? '#4b3d52' : '#7c5a66'; g.fillRect(x, h - e, q, e); g.fillStyle = '#FFC98a'; for (let a = 1; a < q - 1; a += 1.1) for (let b = 2; b < e; b += 1.5) if (rnd() > .72) g.fillRect(x + a, h - b, .5, .7); x += q; } }); for (const s of [-1, 1]) { const o = new THREE.Mesh(new THREE.PlaneGeometry(130, 26), new THREE.MeshBasicMaterial({ map: sk, transparent: true, fog: false, side: 2, color: new THREE.Color(.9, .7, .6) })); o.position.set(0, 11, s * 57); if (s > 0) o.rotation.y = Math.PI; G.add(o); } }
@@ -182,10 +183,13 @@ function quarto(G) {
 }
 
 export default {
-  titulo: 'O refri acabou', duracao: 30, planos, olhar: [], corpo,
+  titulo: 'O refri acabou', duracao: 27.2, planos, olhar: [], corpo,
   luz: { sol: { dir: [-2.6, 1.15, 1.35], cor: '#ff9e5a' }, ceu: { cor: '#ffd9cf', forca: .8 }, entardecer: .85, rosto: .45 },
-  esconder: ['monitor', 'gabinete', 'teclado', 'mouse', 'pad', 'cabo', 'revistas', 'lata', 'lanche'], cores: { realista: { desk: '#A87B54', chair: '#D9CBB5' } },
-  sons: { teclado: false, cliques: false, cadeira: false, ventoinha: false },
+  personagem: { couro: true }, esconder: ['monitor', 'gabinete', 'teclado', 'mouse', 'pad', 'cabo', 'revistas', 'lata', 'lanche'], cores: { realista: { desk: '#A87B54', chair: '#D9CBB5' } },
+  sons: { teclado: false, cliques: false, cadeira: false, ventoinha: false, corte: 2200, efeitos: [
+    ['sala', 0, 6.5], ['gole', .25], ['gole', .8], ['gole', 1.3], ['amassa', 2.85, .7], ['pano', 3.85, .4], ['lata', 5.42, 1], ['lata', 5.92, .5], ['lata', 6.18, .28],
+    ['motor', 6.5, 9.5, 62, 88], ['motor', 9.5, 11.5, 78, 40], ['loja', 11.5, 19], ...PASSOS(11.5, 14.3), ['porta', 14.32], ['pano', 15.0, .5], ['lata', 15.42, .22], ['porta', 16.3],
+    ['baque', 17.5, .7], ['bip', 18.2], ['motor', 19, 22, 58, 84], ['sala', 22, 27.2], ...PASSOS(22, 23.2), ['cadeira', 23.5], ['abre', 25.2], ['pano', 25.7, .5], ['gole', 26.5], ['gole', 27.0]] },
   cenario(ctx) {
     C = ctx; V = ctx.V; T3 = ctx.THREE; P.sun0 = ctx.SUN.clone(); for (const k in amb) { S[k] = new T3.Group(); ctx.scene.add(S[k]); amb[k](S[k]); }
     P.carro = fazCarro('#A3060F', true); ctx.scene.add(P.carro); P.lata = novaLata(); P.lata2 = novaLata();
@@ -195,13 +199,13 @@ export default {
     for (const k in S) S[k].visible = k === q || (k === 'loja' && dentro); ctx.OBJ.mesa.visible = ctx.OBJ.cadeira.visible = q === 'quarto'; P.dentro.visible = q === 'geladeira'; P.cx.visible = q === 'caixa'; P.gond.visible = q === 'loja'; P.carro.visible = ['rua', 'fachada', 'casa'].includes(q);
   },
   animar(t, ctx) {
-    const p = plano(t), i = planos.indexOf(p), u = t - p.inicio, c = carro(t), L = P.lata; P.carro.position.set(c.x, 0, c.z); P.carro.rotation.y = c.giro; const v = p.set === 'rua' ? 11 : 0; if (P.mv) P.mv.position.z = -((t * v) % P.L); const giro = p.set === 'fachada' ? -c.x / .345 : t * v / .345; P.carro.userData.rodas.forEach(w => w.rotation.x = p.set === 'casa' ? .4 : giro);
+    const p = plano(t), i = p.n, u = t - p.inicio, c = carro(t), L = P.lata; P.carro.position.set(c.x, 0, c.z); P.carro.rotation.y = c.giro; const v = p.set === 'rua' ? 11 : 0; if (P.mv) P.mv.position.z = -((t * v) % P.L); const giro = p.set === 'fachada' ? -c.x / .345 : t * v / .345; P.carro.userData.rodas.forEach(w => w.rotation.x = p.set === 'casa' ? .4 : giro);
     L.visible = [0, 1, 2, 6, 7, 9, 10, 11].includes(i); P.lata2.visible = false; P.cartao.visible = false; amassa(L, i === 1 ? ss(.35, .8, u) * .6 + ss(.75, 1.05, u) * .4 : i === 2 ? 1 : 0);
     if (i === 1 && u > 1.62) { const k = u - 1.62; L.visible = u < 2.2; L.position.set(-.62 - k * 1.1, 1.08 + k * .9 - 4.9 * k * k, -.05 - k * .2); L.rotation.set(k * 9, k * 4, 1 + k * 7); }
-    else if (i === 2) { const T = [[0, .95], [.42, .034], [.68, .13], [.92, .034], [1.05, .06], [1.18, .034]]; let y = .034; for (let q = 1; q < T.length; q++) if (u < T[q][0]) { const k = (u - T[q - 1][0]) / (T[q][0] - T[q - 1][0]); y = q === 1 ? .034 + .9 * (1 - k * k) : q % 2 ? mx(T[q - 1][1], T[q][1], k * k) : mx(T[q - 1][1], T[q][1], 1 - (1 - k) ** 2); break; } const s = 1 - (1 - cl(u / 1.25)) ** 2; L.position.set(-.86 - .06 * s, y, .10 - .16 * s + .1); L.rotation.set(1.57, 0, .5 + (1 - s) * 9); }
+    else if (i === 2) { const T = [[0, .95], [.42, .034], [.68, .13], [.92, .034], [1.05, .06], [1.18, .034]]; let y = .034; for (let q = 1; q < T.length; q++) if (u < T[q][0]) { const k = (u - T[q - 1][0]) / (T[q][0] - T[q - 1][0]); y = q === 1 ? .034 + .9 * (1 - k * k) : q % 2 ? mx(T[q - 1][1], T[q][1], k * k) : mx(T[q - 1][1], T[q][1], 1 - (1 - k) ** 2); break; } const s = 1 - (1 - cl(u / 1.25)) ** 2; L.position.set(-.90 - .09 * s, y, .32 - .17 * s); L.rotation.set(1.57, 0, .5 + (1 - s) * 9); }
     else if (i === 6 && u < 1.1) { ctx.body.updateMatrixWorld(); L.position.set(-.01, 1.007, .44).add(V(0, 0, 0)); L.quaternion.identity(); }
-    else if (i === 7 && u > .9) { L.position.set(-.06, .981, .25); L.quaternion.identity(); }
+    else if (i === 7 && u > .9) { L.position.set(-.01, .981, .39); L.quaternion.identity(); }
     else if (L.visible) naMao(L, 0);
-    if (i === 6) P.porta.rotation.y = -1.75 * ss(.0, .55, u); if (i === 7) { P.tm.map = P.tela[u > 1.5 ? 1 : 0]; P.cartao.visible = true; ctx.maoE.updateWorldMatrix(true, false); P.cartao.position.set(0, -.026, .115).applyMatrix4(ctx.maoE.matrixWorld); ctx.maoE.getWorldQuaternion(P.cartao.quaternion); } P.portaCasa.rotation.y = i === 9 ? 1.5 * ss(1.1, 2.1, u) : 0;
+    if (i === 6) P.porta.rotation.y = -1.75 * ss(.0, .55, u); if (i === 7) { P.tm.map = P.tela[u > 1.5 ? 1 : 0]; P.cartao.visible = true; ctx.maoE.updateWorldMatrix(true, false); P.cartao.position.set(0, -.026, .115).applyMatrix4(ctx.maoE.matrixWorld); ctx.maoE.getWorldQuaternion(P.cartao.quaternion); } if (P.portaCasa) P.portaCasa.rotation.y = i === 9 ? 1.5 * ss(1.1, 2.1, u) : 0;
   },
 };

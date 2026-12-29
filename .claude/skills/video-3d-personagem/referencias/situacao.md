@@ -45,7 +45,7 @@ planos: [
 
 ## Filme com vários lugares e corpo livre
 
-Exemplo completo: `situacoes/refri.js` (quarto, rua, loja, geladeira, caixa, casa e carro, 12 planos em 30 s).
+Exemplo completo: `situacoes/refri.js` (quarto, rua, loja, geladeira, caixa e carro, 11 planos em 27 s).
 
 | Campo | O que faz |
 |---|---|
@@ -72,3 +72,11 @@ Pose de `corpo`:
 - Carro andando: o carro fica parado e a rua passa, repetindo a cada quarteirão.
 - `ctx` extra: `maoD, maoE, sol, SUN, ceuM, luzCeu, telaTex` e `malha(f, min, max, passo, cor)`, que transforma uma fórmula de distância em objeto liso (carroceria, almofadas).
 - Loja e quarto aceitam teto se ele não fizer sombra (`castShadow = false`).
+- `personagem: { couro: true }` fecha a falha de cabelo na têmpora. Use em cenas novas.
+- Com `corpo`, a duração pode ser qualquer uma. Confira que a pose e a câmera do último quadro são as do primeiro.
+
+### Sons de filme
+
+A pessoa pediu sons **normais, nada agudos**. Use `sons: { teclado: false, cliques: false, cadeira: false, ventoinha: false, corte: 2200, efeitos: [[tipo, segundo, ...]] }`. `corte` abafa tudo acima dessa frequência.
+
+`gole t` · `amassa t dur` · `lata t vol` · `baque t vol` · `passo t pé` · `pano t dur` · `porta t` · `bip t` · `abre t` · `cadeira t` · `sala ini fim` · `loja ini fim` · `motor ini fim graveInicial graveFinal`

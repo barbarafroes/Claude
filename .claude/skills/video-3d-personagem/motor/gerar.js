@@ -14,7 +14,7 @@ const plug = { name: 'situacao', setup: b => b.onResolve({ filter: /^situacao$/ 
 const build = (o) => es.buildSync ? es.build({ bundle: true, write: false, nodePaths: [nm], plugins: [plug], logLevel: 'error', ...o }) : null;
 const lista = async () => { const r = await build({ stdin: { contents: "import SIT from 'situacao';import{eventos}from './eventos.js';import{gerarSons}from './sons.js';module.exports={SIT,EV:eventos(SIT),gerarSons}", resolveDir: __dirname }, format: 'cjs', platform: 'node' }); const m = { exports: {} }; new Function('module', 'exports', 'require', r.outputFiles[0].text)(m, m.exports, require); return m.exports; };
 (async () => {
-  const { SIT, EV, gerarSons } = await lista(), D = SIT.duracao || 12; if (D % 6) throw new Error('duracao precisa ser múltiplo de 6 s para o loop fechar');
+  const { SIT, EV, gerarSons } = await lista(), D = SIT.duracao || 12; if (D % 6 && !SIT.corpo) throw new Error('duracao precisa ser múltiplo de 6 s para o loop fechar');
   const wav = path.join(saida, nome + '.wav'); if (modo !== 'teste') { fs.writeFileSync(wav, gerarSons(EV, D, SIT.sons || {})); console.log('som: ' + wav); if (modo === 'som') return; }
   const r = await build({ entryPoints: [path.join(__dirname, 'cena.js')], minify: true, format: 'iife' });
   const html = fs.readFileSync(path.join(__dirname, 'modelo.html'), 'utf8').replace('/*ESTILO*/', est).replace('/*BUNDLE*/', () => r.outputFiles[0].text.replace(/<\/script/g, '<\\/script')); const pag = path.join(saida, `${nome}-${est}.html`); fs.writeFileSync(pag + process.pid, html); fs.renameSync(pag + process.pid, pag);
