@@ -61,16 +61,16 @@ function assa(renderer, w, h, fs, un = {}) {
   const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: 8, wrapS: THREE.RepeatWrapping });
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: un, depthTest: false, toneMapped: false, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 u;${GLSL}${fs}` })); q.frustumCulled = false; const sc = new THREE.Scene(); sc.add(q); renderer.setRenderTarget(rt); renderer.render(sc, new THREE.Camera()); renderer.setRenderTarget(null); return rt.texture;
 }
-export function ceu(scene, renderer) {
-  const tx = assa(renderer, 4096, 2048, `uniform vec3 S;void main(){float A=(u.x-.5)*6.2831853,E=(u.y-.5)*3.14159265;vec3 v=vec3(sin(A)*cos(E),sin(E),cos(A)*cos(E));float y=max(v.y,0.),s=max(dot(v,S),0.),az=atan(v.x,v.z);vec3 c=mix(vec3(.62,.66,.70),vec3(.16,.36,.58),pow(smoothstep(0.,.55,y),.55));c=mix(c,vec3(.05,.15,.33),smoothstep(.3,1.,y));c+=vec3(1.1,.52,.28)*pow(s,5.)*.5*exp(-y*2.)+vec3(.75,.35,.25)*exp(-y*9.)*(.25+.5*s);
+export function ceu(scene, renderer, ent = 0) {
+  const tx = assa(renderer, 4096, 2048, `uniform vec3 S;uniform float En;void main(){float A=(u.x-.5)*6.2831853,E=(u.y-.5)*3.14159265;vec3 v=vec3(sin(A)*cos(E),sin(E),cos(A)*cos(E));float y=max(v.y,0.),s=max(dot(v,S),0.),az=atan(v.x,v.z);vec3 c=mix(vec3(.62,.66,.70),vec3(.16,.36,.58),pow(smoothstep(0.,.55,y),.55));c=mix(c,vec3(.05,.15,.33),smoothstep(.3,1.,y));{vec3 w=mix(vec3(1.25,.50,.20),vec3(.80,.36,.42),smoothstep(.02,.2,y));w=mix(w,vec3(.26,.24,.46),smoothstep(.16,.5,y));w=mix(w,vec3(.07,.11,.30),smoothstep(.4,1.,y));w*=.62+.75*pow(s,2.);c=mix(c,w,En);}c+=vec3(1.1,.52,.28)*pow(s,5.)*.5*exp(-y*2.)+vec3(.75,.35,.25)*exp(-y*9.)*(.25+.5*s);
     vec2 q=v.xz/(v.y+.12);float n=fbm(q*vec2(.55,1.5)+3.),n2=fbm(q*vec2(1.6,3.4)+9.);float cl=smoothstep(.5,.82,n*.72+n2*.33)*smoothstep(.02,.18,v.y);c=mix(c,mix(vec3(.55,.60,.70),vec3(1.5,1.02,.80),.35+.65*pow(s*.5+.5,2.)),cl*.62);
     for(int i=0;i<3;i++){float f=float(i);float r=.105-.03*f+.06*(fbm(vec2(az*(3.+f*2.)+f*7.,f))-.5)+.014*(fbm(vec2(az*22.,f+4.))-.5);float k=smoothstep(r+.0012,r-.0012,v.y);float sh=fbm(vec2(az*30.,v.y*60.+f*9.));vec3 mc=mix(vec3(.42,.52,.62),vec3(.20,.29,.38),f/2.)*(.8+.4*sh)+vec3(.22,.10,.05)*smoothstep(.4,.7,sh)*(.4+f*.2);c=mix(c,mix(mc,vec3(.62,.60,.62),.92*exp(-max(v.y,0.)*22.)),k);}
-    if(v.y<0.)c=vec3(.56,.52,.50);gl_FragColor=vec4(c,1.);}`, { S: { value: SUN } });
+    if(v.y<0.)c=vec3(.56,.52,.50);gl_FragColor=vec4(c,1.);}`, { S: { value: SUN }, En: { value: ent } });
   const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { S: { value: SUN }, env: { value: 0 }, t: { value: tx } }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `varying vec3 d;uniform vec3 S;uniform float env;uniform sampler2D t;void main(){vec3 v=normalize(d);vec3 c=textureLod(t,vec2(atan(v.x,v.z)/6.2831853+.5,asin(v.y)/3.14159265+.5),0.).rgb;c+=env*vec3(22.,14.,8.)*smoothstep(.985,.995,dot(v,S));gl_FragColor=vec4(c,1.);}` });
   const dome = new THREE.Mesh(new THREE.SphereGeometry(60, 48, 32), m); dome.frustumCulled = false; dome.renderOrder = -10;
   const es = new THREE.Scene(); es.add(dome); m.uniforms.env.value = 1; scene.environment = new THREE.PMREMGenerator(renderer).fromScene(es, .01, .1, 100).texture; m.uniforms.env.value = 0; scene.add(dome); dome.position.y = 1;
-  scene.fog = new THREE.FogExp2(new THREE.Color(.60, .58, .60), .017);
+  scene.fog = new THREE.FogExp2(new THREE.Color(.60, .58, .60).lerp(new THREE.Color(.62, .38, .34), ent), .017); return dome;
 }
 export function chao(scene, renderer) {
   // rgb = cor, a = altura; área de 32 m, repetida ao longe
@@ -106,7 +106,7 @@ export function feixe(parent, topo, alvo, cor) {
 }
 // render: média de N amostras (sombra suave, céu com oclusão, foco e motion blur) + bloom + revelação
 export function renderizador(renderer, scene, cam, W, H, sun, dome, LC = {}) {
-  const tinta = new THREE.Color(LC.cor || '#fff'), forca = LC.forca ?? 1;
+  const tinta = new THREE.Color();
   const opt = (w, h, type) => new THREE.WebGLRenderTarget(w, h, { type, depthBuffer: false }), um = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 0 }), ac = opt(W, H, THREE.FloatType), b1 = opt(W / 4, H / 4, THREE.HalfFloatType), b2 = opt(W / 4, H / 4, THREE.HalfFloatType), c1 = opt(W / 16, H / 16, THREE.HalfFloatType), c2 = opt(W / 16, H / 16, THREE.HalfFloatType);
   const vs = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', mk = (fs, un, o = {}) => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, uniforms: un, depthTest: false, depthWrite: false, toneMapped: false, ...o });
   const soma = mk('varying vec2 u;uniform sampler2D t;uniform float k;void main(){gl_FragColor=vec4(min(texture2D(t,u).rgb,vec3(isnan(texture2D(t,u).r)?0.:3.5))*k,1.);}', { t: { value: um.texture }, k: { value: 1 } }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation });
@@ -118,7 +118,7 @@ export function renderizador(renderer, scene, cam, W, H, sun, dome, LC = {}) {
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), soma), qs = new THREE.Scene(), qc = new THREE.Camera(); q.frustumCulled = false; qs.add(q); const passe = (m, alvo) => { q.material = m; renderer.setRenderTarget(alvo); renderer.render(qs, qc); };
   const hal = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }, C = new THREE.Color();
   return (N, t, pose, raio, foco) => {
-    renderer.autoClear = false; renderer.setRenderTarget(ac); renderer.setClearColor(0, 1); renderer.clear(); const up = V(0, 1, 0);
+    tinta.set(LC.cor || '#fff'); const forca = LC.forca ?? 1; renderer.autoClear = false; renderer.setRenderTarget(ac); renderer.setClearColor(0, 1); renderer.clear(); const up = V(0, 1, 0);
     for (let i = 0; i < N; i++) {
       pose(t + ((i + .5) / N - .5) / 30); const F = foco, dir = F.clone().sub(cam.position).normalize(), rt = V().crossVectors(dir, up).normalize(), uv = V().crossVectors(rt, dir), a = i * 2.39996, r = Math.sqrt((i + .5) / N);
       cam.position.addScaledVector(rt, Math.cos(a) * r * raio).addScaledVector(uv, Math.sin(a) * r * raio); cam.lookAt(F); cam.setViewOffset(W, H, hal(i + 1, 2) - .5, hal(i + 1, 3) - .5, W, H);

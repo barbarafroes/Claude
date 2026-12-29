@@ -39,3 +39,9 @@ Troque o que está entre colchetes. Nesta skill, a frase curta basta. A versão 
 > **Acabamento:** filtro Kuwahara de raio 4, que cria pinceladas, sombras puxadas para o roxo e luzes puxadas para o verde. Texturas pequenas sem suavização. Sem bloom nem motion blur.
 >
 > **Planos e som:** iguais aos do realista.
+
+## Filme curto: o refri acabou (realista)
+
+> No estilo realista, em loop de 30 s, no entardecer: a designer dá o último gole de refri na mesa ao lado da janela, com um notebook de alumínio. Ela amassa a lata e joga para o lado, onde já há várias. Sai de conversível vermelho pela cidade, para na loja de conveniência, anda pelo corredor, pega uma lata na geladeira e paga no caixa. Volta pela cidade, entra em casa, senta e bebe. O último gole é o primeiro quadro. Mostre primeiro uma imagem de cada plano.
+
+Modelo para outros filmes: **estilo + hora do dia + lugares com detalhes + ações em ordem + como o fim encontra o começo + "mostre as imagens primeiro"**.

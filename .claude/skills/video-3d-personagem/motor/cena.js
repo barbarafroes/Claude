@@ -287,7 +287,7 @@ function drawScreen(t) {
 }
 
 // ---------- fundos e cenários ----------
-let front = null, back = null, post = null;
+let ceuM = null, front = null, back = null, post = null;
 function bgTex(draw) { const t = tex(W, H, draw); scene.background = t; }
 if (ST.bg === 'liso') scene.background = new THREE.Color(ST.bgc[0]);
 if (ST.bg === 'raios') bgTex((g, w, h) => { const [G, P] = ST.bgc; g.fillStyle = G; g.fillRect(0, 0, w, h); const cx = w * .47, cy = h * .36; for (const [a, L, w0, w1] of [[-1.98, .62, .11, .34], [-1.02, .5, .1, .25], [-.12, .8, .12, .2], [.98, .95, .13, .36], [2.02, .9, .13, .3], [3.1, .7, .12, .2]]) { const c = Math.cos(a), k = Math.sin(a), l = L * h, q = g.createLinearGradient(cx, cy, cx + c * l, cy + k * l); q.addColorStop(.1, P + '00'); q.addColorStop(.38, P + '66'); q.addColorStop(.85, P); g.fillStyle = q; g.beginPath(); for (const [d, o] of [[0, -w0], [l, -w1], [l, w1], [0, w0]]) g.lineTo(cx + c * d - k * o * w, cy + k * d + c * o * w); g.fill(); } });
@@ -322,14 +322,14 @@ if (ST.scene === 'deserto') {
   if (CE) back.rotation.y = .42;
   if (RL) { const L = new THREE.PointLight('#ff5a4a', 7, 9, 1.8); L.position.set(-3.1, 2.2, -3.9); back.add(L); const P = new THREE.Group(); P.rotation.y = -.42; back.add(P); const T = V(-3.7, 2.62, -4.0), A = V(-3.6, 0, -3.7); const br = add(P, new THREE.CylinderGeometry(.022, .022, .74, 12), M.ink, [-3.47, 2.74, -4.29]); br.quaternion.setFromUnitVectors(V(0, 1, 0), V(-.45, -.05, .57).normalize()); add(P, new THREE.CylinderGeometry(.05, .15, .13, 24), M.ink, [-3.7, 2.68, -4]); add(P, new THREE.SphereGeometry(.06, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(10, 7.4, 4.4) }), [-3.7, 2.61, -4]).castShadow = false; REAL.feixe(P, T, A, '#ffd09a'); const S = new THREE.SpotLight('#ffd09a', 34, 8, .36, .8, 1.8); S.position.copy(T); S.target.position.copy(A); P.add(S, S.target); }
 }
-if (SIT.cenario) { floor.visible = false; back = new THREE.Group(); front = new THREE.Group(); scene.add(back, front); if (RL && SIT.ceu !== false) REAL.ceu(scene, renderer); if (RL && SIT.chao === 'terra') REAL.chao(scene, renderer); }
+if (SIT.cenario) { floor.visible = false; back = new THREE.Group(); front = new THREE.Group(); scene.add(back, front); if (RL && SIT.ceu !== false) ceuM = REAL.ceu(scene, renderer, LZ.entardecer || 0); if (RL && SIT.chao === 'terra') REAL.chao(scene, renderer); }
 const lanche = new THREE.Group(); scene.add(lanche);
 if (ST.food) {
   const L = new THREE.Group(); L.position.set(...(CE ? [.6, DT, .5] : [.02, DT, .5])); L.scale.setScalar(1.25); lanche.add(L); const pao = mat({ color: '#C47A34', roughness: .4, flatShading: true }), papel = new THREE.CircleGeometry(.105, RL ? 60 : 9), pp = papel.attributes.position; for (let i = 1; i < pp.count; i++) pp.setZ(i, RL ? .02 + .012 * Math.sin(i * .9) * Math.sin(i * .31) : .012 + rnd() * .03); papel.computeVertexNormals(); papel.userData.fixa = true; add(L, papel, M.white, [0, .003, 0], [-Math.PI / 2, 0, 0]);
   loft(L, [ring(.028, .05, .05), ring(.02, .056, .056), ring(.006, .052, .052)], 10, pao); loft(L, [ring(.044, .058, .058, 0, 0, .06), ring(.028, .06, .06, 0, 0, .06)], 10, mat({ color: '#4A2416', flatShading: true })); loft(L, [ring(.053, .066, .066, 0, 0, .12), ring(.044, .064, .064, 0, 0, .12)], 11, mat({ color: '#6E9A38', flatShading: true })); loft(L, [ring(.1, .001, .001), ring(.096, .028, .028), ring(.08, .05, .05), ring(.054, .059, .059)], 10, pao); for (let i = 0; i < 12; i++) { const a = i * 2.4, r = .008 + i * .0032; add(L, box(.006, .004, .004), M.white, [Math.sin(a) * r, .1 - r * r * 9, Math.cos(a) * r], [0, a, 0]); }
 }
 const OBJ = { mesa: desk, monitor: crt, cacto: cac, adesivo, gabinete: tow, teclado: kb, mouse, pad: mpad, cabo, revistas, lata: can, cadeira: chair, lanche, fone: ph, oculos: glasses };
-const CTX = { THREE, scene, fundo: back, frente: front, add, box, loft, ring, mat, M, tex, noise, blotch, V, rnd, domo: dome, DT, RL, estilo: EST, ST, OBJ, body, head, cam, feixe: REAL.feixe, moitas: REAL.moitas, mem: {} };
+const CTX = { THREE, scene, fundo: back, frente: front, add, box, loft, ring, mat, M, tex, noise, blotch, V, rnd, domo: dome, DT, RL, estilo: EST, ST, OBJ, body, head, cam, maoD: arms[0].hand, maoE: arms[1].hand, sol: sun, luzCeu: LC, malha: CORPO.malha, SUN: REAL.SUN, ceuM, telaTex: scrT, asfalto: REAL.asfalto, feixe: REAL.feixe, moitas: REAL.moitas, mem: {} };
 for (const k of SIT.esconder || []) { if (!OBJ[k]) throw new Error('objeto desconhecido em esconder: ' + k); OBJ[k].visible = false; }
 if (SIT.cenario) SIT.cenario(CTX);
 // ---------- acabamento ----------
@@ -371,26 +371,29 @@ let SHOTS = [
   { a: 10, b: 12.01, p0: ST.cam.p0.map((v, i) => v + [.16, .05, -.04][i]), p1: ST.cam.p0, l0: ST.cam.l, l1: ST.cam.l, f: ST.cam.f },
 ];
 SHOTS[1].rosto = true; SHOTS[2].atras = true;
-if (SIT.planos) SHOTS = SIT.planos.map(p => ({ a: p.inicio, b: p.fim, p0: p.camera[0], p1: p.camera[1] || p.camera[0], l0: p.alvo[0], l1: p.alvo[1] || p.alvo[0], f: p.lente, rosto: p.rosto, atras: p.atras, raio: p.raio }));
+if (SIT.planos) SHOTS = SIT.planos.map(p => ({ a: p.inicio, b: p.fim, p0: p.camera[0], p1: p.camera[1] || p.camera[0], l0: p.alvo[0], l1: p.alvo[1] || p.alvo[0], f: p.lente, rosto: p.rosto, atras: p.atras, raio: p.raio, foco: p.foco, sombra: p.sombra, amostras: p.amostras, up: p }));
 SHOTS.forEach((p, i) => { if (Math.abs(p.a - (i ? SHOTS[i - 1].b : 0)) > .001) throw new Error('planos com buraco ou sobreposição no plano ' + (i + 1)); }); if (Math.abs(SHOTS[SHOTS.length - 1].b - DUR) > .02) throw new Error('o último plano precisa terminar em ' + DUR + ' s'); SHOTS[SHOTS.length - 1].b = DUR + .01;
 const BEAT = Math.PI * 2 * 2; // 120 bpm
 function pose(t, SF, tela = true) {
-  t = ((t % DUR) + DUR) % DUR; const nod = ST.sons ? .5 + .5 * Math.sin(t / DUR * Math.PI * 2 * 3) : Math.pow(.5 + .5 * Math.cos(t * BEAT), 2), br = Math.sin(t / DUR * Math.PI * 2 * 4);
-  const lookCam = OLHAR.reduce((v, [a, b]) => Math.max(v, ease((t - a) / .45) * (1 - ease((t - b) / .4))), 0), t53 = OLHAR.reduce((v, [a]) => t > a + .1 ? a + .1 : v, 1e9);
+  t = ((t % DUR) + DUR) % DUR; const nod = ST.sons ? .5 + .5 * Math.sin(t / DUR * Math.PI * 2 * 3) : Math.pow(.5 + .5 * Math.cos(t * BEAT), 2), br = Math.sin(t / DUR * Math.PI * 2 * 4), K = SIT.corpo ? SIT.corpo(t, CTX) : null;
+  if (K) { body.visible = !K.oculta; body.position.set(K.pos[0], (K.pos[1] || 0) + (K.alt || 0), K.pos[2]); body.rotation.set(K.tomba || 0, K.giro || 0, 0, 'YXZ'); }
+  const lookCam = K ? 0 : OLHAR.reduce((v, [a, b]) => Math.max(v, ease((t - a) / .45) * (1 - ease((t - b) / .4))), 0), t53 = OLHAR.reduce((v, [a]) => t > a + .1 ? a + .1 : v, 1e9);
   // tronco
   const lean = .055, hip = V(0, .52, 0), top = V(0, 1.03 + br * .003, lean + .02), at = (k, z = 0) => mix(hip, top, k).add(V(0, 0, z));
   hips.set([at(-.09), at(-.02), at(.1), at(.2)], [[.12, .11], [.165, .14], [.155, .12], [.137, .1]]); waist.set([at(.14), at(.25), at(.4)], [[.13, .095], [.118, .085], [.12, .085]]);
   torso.set([at(1.03), at(1.01), at(.95), at(.82), at(.64, .006), at(.46, .006), at(.3, .006), at(.27, .004)], [[.05, .05], [.105, .066], [.178, .086], [.184, .11], [.178, .118], [.172, .112, .03], [.172, .112, .04], [.155, .098, .04]]);
   const hb = top.clone().add(V(0, .175 - nod * .007, .035)); neck.set([top.clone().add(V(0, -.03, 0)), mix(top, hb, .35), mix(top, hb, .8)], [.058, .045, .045]);
-  head.position.copy(hb); head.rotation.set(lerp(.2 + nod * .07, .1, lookCam), lerp((CE ? 0 : -.3) + Math.sin(t * Math.PI * 2 / 3) * .05, CE ? .74 : .66, lookCam), nod * .035 - lookCam * .08); head.scale.setScalar(OP ? 1.03 : 1.14); if (OP) { head.position.y -= .012; head.position.z += .004; } if (SIT.cabeca) SIT.cabeca(t, head.rotation);
+  head.position.copy(hb); head.rotation.set(lerp(.2 + nod * .07, .1, lookCam), lerp((CE ? 0 : -.3) + Math.sin(t * Math.PI * 2 / 3) * .05, CE ? .74 : .66, lookCam), nod * .035 - lookCam * .08); head.scale.setScalar(OP ? 1.03 : 1.14); if (OP) { head.position.y -= .012; head.position.z += .004; } if (SIT.cabeca) SIT.cabeca(t, head.rotation); if (K && K.cabeca) head.rotation.set(...K.cabeca);
   const JO = OP ? { cab: head.position.clone(), arms: [], legs: [] } : null, CV = [];
   glasses.position.set(0, RL ? .007 : -.008 * lookCam, 0); glasses.rotation.x = .02 + lookCam * .05;
-  setTail(Math.sin(t * Math.PI * 2 / 3 - .6) * .02 - lookCam * .05 + .03 * (t > t53 ? Math.sin((t - t53) * 7) * Math.exp(-(t - t53) * 2.2) : 0), nod * .014);
+  setTail(Math.sin(t * Math.PI * 2 / 3 - .6) * .02 - lookCam * .05 + .03 * (t > t53 ? Math.sin((t - t53) * 7) * Math.exp(-(t - t53) * 2.2) : 0), nod * .014); if (K && K.rabo) setTail(K.rabo[0], K.rabo[1]);
   // pernas
   legs.forEach(L => { const s = L.s, tap = s > 0 ? nod * .16 : 0, hp = V(s * .085, .53, .02), kn = V(s * (OP ? .118 : .155), .535 + tap * .06, .42), an = V(s * (OP ? .128 : .15), .11, .45 + (s < 0 ? .07 : -.06)); if (s < 0) { kn.z = .43; }
+    const PE = K && K.pes ? K.pes[s < 0 ? 0 : 1] : null; if (PE) { const q = V(s * .062, .57, .03), r = ik(q, V(...PE.p), .4, .405, V(s * (K.abre || .04), .0, 1)); hp.copy(q); kn.copy(r.e); an.set(r.w.x, r.w.y + .05, r.w.z - .012); }
     L.l.set([hp, mix(hp, kn, .4), mix(hp, kn, .85), kn.clone().add(V(0, -.035, .035)), mix(kn, an, .3), mix(kn, an, .6), mix(kn, an, .9), mix(kn, an, 1.08)], [[.098, .1], [.1, .1], [.092, .09], [.09, .088], [.092, .094, .02], [.102, .106, .03], [.115, .122, .04], [.118, .126, .05]]);
     if (OP) JO.legs.push({ q: V(s * .062, .57, .03), j: kn.clone().add(V(0, -.004, 0)), t: V(an.x, .06, an.z + .012) });
-    L.shoe.position.set(an.x + s * .006, 0, an.z + .035); L.shoe.rotation.set(-tap, s * .16, 0); L.shoe.scale.setScalar(1.12); });
+    L.shoe.position.set(an.x + s * .006, 0, an.z + .035); L.shoe.rotation.set(-tap, s * .16, 0); L.shoe.scale.setScalar(1.12); if (PE) { const a = PE.toe || 0, c = Math.cos(a), n = Math.sin(a), T = V(an.x, an.y - .05, an.z + .012); if (OP) JO.legs[JO.legs.length - 1].t.copy(T); L.shoe.position.set(T.x + s * .006, T.y - .06 * c - .023 * n, T.z + .023 * c - .06 * n); L.shoe.rotation.set(a, s * .08, 0); } });
+  if (JO) { JO.livre = !!(K && K.pes); JO.solto = !!K; }
   // braços: esquerda digita, direita no mouse
   body.updateMatrixWorld(); const inv = body.matrixWorld.clone().invert(); const mv = V(Math.sin(t * Math.PI * 2 / 3) * .022, 0, Math.sin(t * Math.PI * 2 / 1.5) * .014);
   const RM = CE ? 0 : 1; mouse.position.set((CE ? -.21 : .14) + mv.x, DT + .006, .125 + mv.z); mouse.rotation.y = -.15;
@@ -398,15 +401,15 @@ function pose(t, SF, tela = true) {
   const tg = [V(-.2 + Math.sin(t * Math.PI * 2 / 2) * .035, DT + .066 + Math.abs(typ) * .004, .045), V(mouse.position.x + .004, DT + .057, mouse.position.z - .05)];
   if (CE) { tg[0] = V(mouse.position.x + .002, DT + .057, mouse.position.z - .05); tg[1] = V(.12 + Math.sin(t * Math.PI * 2 / 2) * .045, DT + .066, .05); }
   const DM = {}; if (SIT.maos) { const q = { direita: tg[0], esquerda: tg[1], apontaDireita: null, apontaEsquerda: null }; SIT.maos(t, q, CTX); tg[0] = q.direita; tg[1] = q.esquerda; DM[0] = q.apontaDireita; DM[1] = q.apontaEsquerda; }
-  arms.forEach((A, i) => { const s = A.s, sh = V(s * (OP ? .15 : .165), top.y - (OP ? .042 : .045), top.z - .01), wr = tg[i].clone().applyMatrix4(inv), r = ik(sh, wr, .245, .235, V(s * .75, -.7, -.35)), e = r.e, w = r.w;
+  arms.forEach((A, i) => { const s = A.s, sh = V(s * (OP ? .15 : .165), top.y - (OP ? .042 : .045), top.z - .01), MK = K && K.maos ? K.maos[i] : null, wr = MK ? MK.p.clone() : tg[i].clone().applyMatrix4(inv), r = ik(sh, wr, .245, .235, MK && MK.cotovelo ? MK.cotovelo : V(s * .75, -.7, -.35)), e = r.e, w = r.w;
     A.l.side = V(1, 0, 0); A.l.set([mix(sh, e, .3), mix(sh, e, .5), mix(sh, e, .92), e.clone().lerp(w, .06), mix(e, w, .3), mix(e, w, .75), w], [.03, .042, .037, .036, .038, .028, .024]);
     if (ST.jacket) A.sl.set([V(sh.x * .72, sh.y - .004, sh.z), mix(sh, e, .1), mix(sh, e, .5), mix(sh, e, .95), mix(e, w, .35), mix(e, w, .72), mix(e, w, .74), mix(e, w, .86)], [[.012, .02], [.066, .075], [.076, .076, .06], [.068, .07, .05], [.064, .066, .07], [.056, .056, .05], [.036, .036], [.034, .034]]);
     else A.sl.set([V(sh.x * .72, sh.y - .004, sh.z), mix(sh, e, .1), mix(sh, e, .45), mix(sh, e, .72)], [[.012, .02], [.062, .072], [.072, .074, .03], [.078, .078, .05]]);
-    A.hand.position.copy(w); const dw = DM[i] ? DM[i] : CE ? V(-s * .012, i === RM ? -.012 : -.018, .09) : V(i ? -.02 : .05, i ? -.012 : -.018, .09); A.hand.lookAt(body.localToWorld(w.clone()).add(dw)); A.hand.scale.setScalar(1.1);
-    if (OP) { JO.arms.push({ s: sh, e: e.clone(), w: w.clone(), p: mix(e, w, OP.roupa.manga) }); CV.push([0, 1, 2, 3].map(k => i === RM ? .2 + (k == 1 ? clique(t) * .22 : 0) : .24 + dedos[k](t) * .42)); }
+    A.hand.position.copy(w); const dw = DM[i] ? DM[i] : CE ? V(-s * .012, i === RM ? -.012 : -.018, .09) : V(i ? -.02 : .05, i ? -.012 : -.018, .09); A.hand.lookAt(body.localToWorld(w.clone()).add(dw)); A.hand.scale.setScalar(1.1); if (MK && MK.q) A.hand.quaternion.copy(MK.q);
+    if (OP) { JO.arms.push({ s: sh, e: e.clone(), w: w.clone(), p: mix(e, w, OP.roupa.manga) }); CV.push(MK && MK.curva !== undefined ? [0, 1, 2, 3].map(k => MK.curva + k * .03) : [0, 1, 2, 3].map(k => i === RM ? .2 + (k == 1 ? clique(t) * .22 : 0) : .24 + dedos[k](t) * .42)); }
     A.f.forEach((f, k) => { f.rotation.x = ST.sons ? (i === RM ? .16 + (k == 1 ? clique(t) * .22 : 0) : .14 + dedos[k](t) * .42) : i ? .16 + (k == 1 && Math.sin(t * Math.PI * 2 * 1) > .92 ? .18 : 0) : .22 + Math.max(0, Math.sin(t * Math.PI * 2 * 3 + k * 1.9)) * .38 - .1; });
     if (i !== RM) { rel.position.copy(mix(e, w, .86)).add(V(0, .024, 0)); rel.rotation.set(.1, 0, 0); } });
-  if (OP) { rel.position.y -= .003; rel.scale.setScalar(.8); const k = Math.round(t * 30); if (NU.k !== k) { NU.k = k; corpoOP(JO, CV); } }
+  if (OP) { rel.position.y -= .003; rel.scale.setScalar(.8); const k = Math.round(t * 30); if (NU.k !== k && body.visible) { NU.k = k; corpoOP(JO, CV); } } rel.visible = !K;
   // brilho do CRT e câmera
   glow.intensity = ST.glow[1] + .05 * Math.sin(t * 37) + .03 * Math.sin(t * 91); if (tela) drawScreen(t);
   const S = SF || SHOTS.find(s => t >= s.a && t < s.b), k = (t - S.a) / (S.b - S.a), L3 = (a, b) => a.map((v, i) => lerp(v, b[i], k)); cam.position.set(...L3(S.p0, S.p1)); cam.fov = S.f; cam.updateProjectionMatrix(); cam.lookAt(...L3(S.l0, S.l1));
@@ -415,7 +418,8 @@ function pose(t, SF, tela = true) {
 const luzR = RL ? new THREE.PointLight('#ffe2cc', 0, 6, 2) : null; if (RL) { luzR.position.set(1.05, 1.72, 1.15); scene.add(luzR); }
 const RR = RL ? REAL.renderizador(renderer, scene, cam, W, H, sun, ceuL, LC) : null, AM = +(new URLSearchParams(location.search).get('n') || ST.amostras || 0);
 export function render(t) {
-  if (RL) { t = ((t % DUR) + DUR) % DUR; const S = SHOTS.find(s => t >= s.a && t < s.b), k = (t - S.a) / (S.b - S.a), at = V(...S.l0.map((v, i) => lerp(v, S.l1[i], k))); luzR.intensity = S.rosto ? 3.4 * (LZ.rosto ?? 1) : 0; drawScreen(t); RR(AM, t, u => pose(Math.min(S.b - 1e-4, Math.max(S.a, u)), S, false), S.raio ?? (S.rosto ? .011 : S.atras ? .006 : .014), S.rosto && !SIT.planos ? at.setZ(-.17) : at); octx.drawImage(canvas, 0, 0); return; }
+  if (RL) { t = ((t % DUR) + DUR) % DUR; const S = SHOTS.find(s => t >= s.a && t < s.b), k = (t - S.a) / (S.b - S.a), at = V(...S.l0.map((v, i) => lerp(v, S.l1[i], k))); if (S.sombra) { const c = sun.shadow.camera, d = ceuL.shadow.camera, q = S.sombra; if (c.right !== q) { for (const e of [c, d]) { e.left = e.bottom = -q; e.right = e.top = q; e.far = 6 + q * 3; e.updateProjectionMatrix(); } } } if (SIT.antes) SIT.antes(t, S.up, CTX);
+    luzR.intensity = S.rosto ? 3.4 * (LZ.rosto ?? 1) : 0; drawScreen(t); RR(+(new URLSearchParams(location.search).get('n')) || S.amostras || AM, t, u => pose(Math.min(S.b - 1e-4, Math.max(S.a, u)), S, false), S.raio ?? (S.rosto ? .011 : S.atras ? .006 : .014), S.foco ? V(...S.foco) : S.rosto && !SIT.planos ? at.setZ(-.17) : at); octx.drawImage(canvas, 0, 0); return; }
   pose(t);
   if (post) { renderer.setRenderTarget(post.rt); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(post.scene, post.cam); } else renderer.render(scene, cam);
   octx.drawImage(canvas, 0, 0); if (ST.facet) facetar();

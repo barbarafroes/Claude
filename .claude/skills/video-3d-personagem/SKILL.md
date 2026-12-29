@@ -24,7 +24,7 @@ A personagem é a mesma nos dois, com visual próprio em cada um. Mantenha essas
    SAIDA=<pasta temporária> node motor/gerar.js situacoes/<nome>.js realista teste 1 6.2 8.7
    ```
    Abra as imagens e olhe de verdade: mãos, objetos atravessando, rosto coberto, enquadramento, cor. Corrija e repita.
-5. **Mostre as imagens à pessoa** antes do vídeo quando a cena for nova.
+5. **Sempre entregue os quadros em imagem primeiro**, um por plano, e espere a aprovação antes de renderizar o vídeo. A pessoa pediu isso como regra.
 6. **Renderize o vídeo** em segundo plano, porque demora:
    ```bash
    SAIDA=<pasta> node motor/gerar.js situacoes/<nome>.js realista video
@@ -46,7 +46,7 @@ As dependências são instaladas sozinhas na primeira vez. É preciso ter Node, 
 
 ## Referências
 
-- `referencias/situacao.md`: todas as opções do arquivo de situação.
+- `referencias/situacao.md`: todas as opções do arquivo de situação, inclusive filme com vários lugares (`situacoes/refri.js`), em que ela anda, dirige e segura objetos.
 - `referencias/prompts.md`: os prompts prontos dos dois estilos, para usar aqui ou em outra ferramenta.
 - `referencias/tecnicas.md`: técnicas de realismo e erros já resolvidos. Leia antes de mexer no motor.
 
