@@ -3,7 +3,7 @@ const path=require('path'),fs=require('fs'),cp=require('child_process');const nm
 const {chromium}=require('playwright');const es=require(nm+'/node_modules/esbuild');
 const FPS=+(process.env.FPS||15);
 (async()=>{const r=es.buildSync({entryPoints:[path.join(__dirname,'cena.js')],bundle:true,minify:true,write:false,format:'iife',nodePaths:[nm+'/node_modules']});
-const html=fs.readFileSync(path.join(__dirname,'modelo.html'),'utf8').replace('/*BUNDLE*/',()=>r.outputFiles[0].text.replace(/<\/script/g,'<\\/script'));const alvo=path.join(root,'index.html');if(!fs.existsSync(alvo)||fs.readFileSync(alvo,'utf8')!==html){fs.writeFileSync(alvo+est,html);fs.renameSync(alvo+est,alvo);}
+const html=fs.readFileSync(path.join(__dirname,'modelo.html'),'utf8').replace('/*BUNDLE*/',()=>r.outputFiles[0].text.replace(/<\/script/g,'<\\/script'));const alvo=path.join(root,'index.html');if(!fs.existsSync(alvo)||fs.readFileSync(alvo,'utf8')!==html){fs.writeFileSync(alvo+process.pid,html);fs.renameSync(alvo+process.pid,alvo);}
 const out=path.join(nm,'frames'+est);fs.mkdirSync(out,{recursive:true});
 const ts=mode==='video'?Array.from({length:12*FPS},(_,i)=>i/FPS):process.argv.slice(5).map(Number);const N=mode==='video'?+(process.env.N||2):1;
 const abre=()=>chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});

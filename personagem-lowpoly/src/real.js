@@ -40,8 +40,8 @@ export function esculpe(g, op) {
   for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (z < .02) continue; let d = 0, sx = 0; const a = Math.abs(x);
     const nk = Math.min(1, Math.max(0, (.036 - y) / .058)), below = y < -.024 ? Math.exp(-((y + .024) ** 2) / .00004) : 1; if (y < .045) d += (.004 * nz + .017 * nk * nk * nz) * Math.exp(-(x * x) / (((.0062 + .004 * nk) * (op ? .88 : 1)) ** 2)) * below;
     d += (op ? .0034 : .0055) * G2(a - (op ? .0092 : .0115), y + .026, .005, .005); d -= .002 * G2(a - .006, y + .0325, .003, .002);
-    d += .0052 * G2(x, y + .0555, .015 * lb, .0042) + .0068 * G2(x, y + .0665, .0135 * lb, .005) - .0045 * G2(x, y + .0608, .017 * lb, .0016) - .0025 * G2(x, y + .078, .018, .005) + .005 * G2(x, y + .1, .018, .012);
-    d -= .0085 * G2(a - .032, y - .019, .017, .0105); d += .003 * G2(a - .03, y - .043, .022, .007); d += .0035 * G2(a - .047, y + .016, .018, .016); d -= op ? 0 : .003 * G2(a - .05, y + .055, .016, .02);
+    const y0 = y; y -= (op && op.sorriso || 0) * .0022 * Math.min(1.4, (x / .0128) ** 2); d += .0052 * G2(x, y + .0555, .015 * lb, .0042) + .0068 * G2(x, y + .0665, .0135 * lb, .005) - .0045 * G2(x, y + .0608, .017 * lb, .0016) - .0025 * G2(x, y + .078, .018, .005) + .005 * G2(x, y + .1, .018, .012);
+    y = y0; if (op && op.sorriso) d += .0016 * op.sorriso * G2(a - .03, y + .036, .013, .01); d -= .0085 * G2(a - .032, y - .019, .017, .0105); d += .003 * G2(a - .03, y - .043, .022, .007); d += .0035 * G2(a - .047, y + .016, .018, .016); d -= op ? 0 : .003 * G2(a - .05, y + .055, .016, .02);
     p.setXYZ(i, x + sx, y, z + d); }
   g.computeVertexNormals();
 }
@@ -105,7 +105,7 @@ export function feixe(parent, topo, alvo, cor) {
 export function renderizador(renderer, scene, cam, W, H, sun, dome) {
   const opt = (w, h, type) => new THREE.WebGLRenderTarget(w, h, { type, depthBuffer: false }), um = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 0 }), ac = opt(W, H, THREE.FloatType), b1 = opt(W / 4, H / 4, THREE.HalfFloatType), b2 = opt(W / 4, H / 4, THREE.HalfFloatType), c1 = opt(W / 16, H / 16, THREE.HalfFloatType), c2 = opt(W / 16, H / 16, THREE.HalfFloatType);
   const vs = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', mk = (fs, un, o = {}) => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, uniforms: un, depthTest: false, depthWrite: false, toneMapped: false, ...o });
-  const soma = mk('varying vec2 u;uniform sampler2D t;uniform float k;void main(){gl_FragColor=vec4(min(texture2D(t,u).rgb,vec3(isnan(texture2D(t,u).r)?0.:6.))*k,1.);}', { t: { value: um.texture }, k: { value: 1 } }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation });
+  const soma = mk('varying vec2 u;uniform sampler2D t;uniform float k;void main(){gl_FragColor=vec4(min(texture2D(t,u).rgb,vec3(isnan(texture2D(t,u).r)?0.:3.5))*k,1.);}', { t: { value: um.texture }, k: { value: 1 } }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation });
   const claro = mk('varying vec2 u;uniform sampler2D t;uniform vec2 p;void main(){vec3 c=vec3(0.);for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)c+=texture2D(t,u+vec2(float(i),float(j))*p).rgb;c/=9.;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(1.,2.2,l),1.);}', { t: { value: ac.texture }, p: { value: new THREE.Vector2(1.4 / W, 1.4 / H) } });
   const blur = mk('varying vec2 u;uniform sampler2D t;uniform vec2 d;void main(){vec3 c=vec3(0.);float s=0.;for(int i=-7;i<=7;i++){float w=exp(-float(i*i)/18.);c+=texture2D(t,u+d*float(i)).rgb*w;s+=w;}gl_FragColor=vec4(c/s,1.);}', { t: { value: null }, d: { value: new THREE.Vector2() } });
   const fim = mk(`varying vec2 u;uniform sampler2D t,a,b;uniform float s;float r(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23))+s)*43758.5);}
