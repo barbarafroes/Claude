@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// uso: node gerar.js <situacao.js> <pintado|realista> <teste [tempos...] | video | som>
+// uso: node gerar.js <situacao.js> <pintado|realista|ps1> <teste [tempos...] | video | som>
 // variáveis: SAIDA (pasta de saída), FPS, N (navegadores em paralelo), AMOSTRAS (só realista), CAM (câmera provisória em JSON)
 const path = require('path'), fs = require('fs'), os = require('os'), cp = require('child_process'), crypto = require('crypto');
 const [, , sitArg, est, modo, ...resto] = process.argv;
-if (!sitArg || !['pintado', 'realista'].includes(est) || !['teste', 'video', 'som'].includes(modo)) { console.error('uso: node gerar.js <situacao.js> <pintado|realista> <teste [tempos...] | video | som>'); process.exit(2); }
+if (!sitArg || !['pintado', 'realista', 'ps1'].includes(est) || !['teste', 'video', 'som'].includes(modo)) { console.error('uso: node gerar.js <situacao.js> <pintado|realista|ps1> <teste [tempos...] | video | som>'); process.exit(2); }
 const sitPath = path.resolve(sitArg), nome = path.basename(sitPath, '.js'), saida = path.resolve(process.env.SAIDA || 'saida-3d'); if (!fs.existsSync(sitPath)) { console.error('situação não encontrada: ' + sitPath); process.exit(2); } fs.mkdirSync(saida, { recursive: true });
 // dependências: instaladas uma vez em um cache, fora da skill
 const cache = process.env.VIDEO3D_CACHE || path.join(os.homedir(), '.cache', 'video-3d-personagem'), nm = path.join(cache, 'node_modules');
@@ -14,11 +14,11 @@ const plug = { name: 'situacao', setup: b => b.onResolve({ filter: /^situacao$/ 
 const build = (o) => es.buildSync ? es.build({ bundle: true, write: false, nodePaths: [nm], plugins: [plug], logLevel: 'error', ...o }) : null;
 const lista = async () => { const r = await build({ stdin: { contents: "import SIT from 'situacao';import{eventos}from './eventos.js';import{gerarSons}from './sons.js';module.exports={SIT,EV:eventos(SIT),gerarSons}", resolveDir: __dirname }, format: 'cjs', platform: 'node' }); const m = { exports: {} }; new Function('module', 'exports', 'require', r.outputFiles[0].text)(m, m.exports, require); return m.exports; };
 (async () => {
-  const { SIT, EV, gerarSons } = await lista(), D = SIT.duracao || 12; if (D % 6 && !SIT.corpo) throw new Error('duracao precisa ser múltiplo de 6 s para o loop fechar');
+  const { SIT, EV, gerarSons } = await lista(), D = SIT.duracao || 12; if (D % 6 && !SIT.corpo && est !== 'ps1') throw new Error('duracao precisa ser múltiplo de 6 s para o loop fechar');
   const wav = path.join(saida, nome + '.wav'); if (modo !== 'teste') { fs.writeFileSync(wav, gerarSons(EV, D, SIT.sons || {})); console.log('som: ' + wav); if (modo === 'som') return; }
-  const r = await build({ entryPoints: [path.join(__dirname, 'cena.js')], minify: true, format: 'iife' });
+  const r = await build({ entryPoints: [path.join(__dirname, est === 'ps1' ? 'ps1.js' : 'cena.js')], minify: true, format: 'iife' });
   const html = fs.readFileSync(path.join(__dirname, 'modelo.html'), 'utf8').replace('/*ESTILO*/', est).replace('/*BUNDLE*/', () => r.outputFiles[0].text.replace(/<\/script/g, '<\\/script')); const pag = path.join(saida, `${nome}-${est}.html`); fs.writeFileSync(pag + process.pid, html); fs.renameSync(pag + process.pid, pag);
-  const FPS = +(process.env.FPS || (est === 'pintado' ? 15 : 30)), am = process.env.AMOSTRAS || '', N = +(process.env.N || (modo === 'video' ? Math.max(1, Math.min(4, os.cpus().length)) : 1));
+  const FPS = +(process.env.FPS || (est === 'realista' ? 30 : 15)), am = process.env.AMOSTRAS || '', N = +(process.env.N || (modo === 'video' ? Math.max(1, Math.min(4, os.cpus().length)) : 1));
   const chave = crypto.createHash('md5').update(html + FPS + am + (process.env.CAM || '')).digest('hex').slice(0, 8), out = modo === 'video' ? path.join(saida, 'quadros', `${nome}-${est}-${chave}`) : saida; fs.mkdirSync(out, { recursive: true });
   const ts = modo === 'video' ? Array.from({ length: Math.round(D * FPS) }, (_, i) => i / FPS) : (resto.length ? resto : ['1', '6.2', '8.7']).map(Number);
   const arq = i => modo === 'video' ? path.join(out, `f${String(i).padStart(4, '0')}.png`) : path.join(out, `${nome}-${est}-${String(ts[i]).replace('.', '_')}s.png`);

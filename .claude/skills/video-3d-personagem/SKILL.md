@@ -52,3 +52,7 @@ As dependências são instaladas sozinhas na primeira vez. É preciso ter Node, 
 - `referencias/tecnicas.md`: técnicas de realismo e erros já resolvidos. Leia antes de mexer no motor.
 
 Se mexer em `motor/`, renderize `situacoes/estrada.js` antes e depois nos dois estilos e compare. Ela não pode mudar.
+
+## Terceiro estilo, em teste: "ps1"
+
+Olho de peixe e visual de PlayStation 1. Leia `referencias/ps1.md` antes de usar.
