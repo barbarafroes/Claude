@@ -16,7 +16,7 @@ const lista = async () => { const r = await build({ stdin: { contents: "import S
 (async () => {
   const { SIT, EV, gerarSons } = await lista(), D = SIT.duracao || 12; if (D % 6 && !SIT.corpo && est !== 'ps1') throw new Error('duracao precisa ser múltiplo de 6 s para o loop fechar');
   const wav = path.join(saida, nome + '.wav'); if (modo !== 'teste') { fs.writeFileSync(wav, gerarSons(EV, D, SIT.sons || {})); console.log('som: ' + wav); if (modo === 'som') return; }
-  const r = await build({ entryPoints: [path.join(__dirname, est === 'ps1' ? 'ps1.js' : 'cena.js')], minify: true, format: 'iife' });
+  const r = await build({ entryPoints: [path.join(__dirname, est === 'ps1' ? 'ps1.js' : 'cena.js')], minify: true, format: 'iife', define: { __CLIMA__: JSON.stringify(process.env.CLIMA || '') } });
   const html = fs.readFileSync(path.join(__dirname, 'modelo.html'), 'utf8').replace('/*ESTILO*/', est).replace('/*BUNDLE*/', () => r.outputFiles[0].text.replace(/<\/script/g, '<\\/script')); const pag = path.join(saida, `${nome}-${est}.html`); fs.writeFileSync(pag + process.pid, html); fs.renameSync(pag + process.pid, pag);
   const FPS = +(process.env.FPS || (est === 'realista' ? 30 : 15)), am = process.env.AMOSTRAS || '', N = +(process.env.N || (modo === 'video' ? Math.max(1, Math.min(4, os.cpus().length)) : 1));
   const chave = crypto.createHash('md5').update(html + FPS + am + (process.env.CAM || '')).digest('hex').slice(0, 8), out = modo === 'video' ? path.join(saida, 'quadros', `${nome}-${est}-${chave}`) : saida; fs.mkdirSync(out, { recursive: true });
