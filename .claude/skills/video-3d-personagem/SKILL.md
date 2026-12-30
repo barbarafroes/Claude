@@ -53,6 +53,6 @@ As dependências são instaladas sozinhas na primeira vez. É preciso ter Node, 
 
 Se mexer em `motor/`, renderize `situacoes/estrada.js` antes e depois nos dois estilos e compare. Ela não pode mudar.
 
-## Terceiro estilo, em teste: "ps1"
+## Terceiro estilo: "ps1" (low poly em neon duplo)
 
 Olho de peixe e visual de PlayStation 1. Leia `referencias/ps1.md` antes de usar.
