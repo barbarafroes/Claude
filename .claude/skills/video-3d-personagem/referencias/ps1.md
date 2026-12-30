@@ -14,3 +14,5 @@ Visual de PlayStation 1: olho de peixe forte, câmera baixa ou alta e quase para
 - Climas de luz (em teste): variável `CLIMA=neon|flash|infra|eclipse|acido` antes do comando; sem ela, vale o pôr do sol. Definidos em `CLIMAS` no `motor/ps1.js` (luz, céu, pontos, paleta). Sombra dura vem do `sol`; interiores fechados usam `sombra: 0`.
 - Corpo, roupa e rosto são facetados: `facetas(geometria, centro)` grava um tom por triângulo.
 - **Luz aprovada: neon duplo** (`neon`, ciano de um lado e rosa do outro). É a favorita; use como padrão com `clima: 'neon'` na situação. Os outros climas são só opções.
+- Vídeo pronto: `ps1-refri.js` (27 s, 15 quadros por segundo, cerca de 1 min de render): `node motor/gerar.js situacoes/ps1-refri.js ps1 video`. Sons em `sons.efeitos`, com `corte: 2200` para não ter agudos.
+- Conferir antes de entregar: nenhuma cena parada demais (toda cena precisa de um gesto claro) e lata/mão sem entrar no rosto.
