@@ -13,3 +13,4 @@ Visual de PlayStation 1: olho de peixe forte, câmera baixa ou alta e quase para
 - História completa em 11 cenas: `situacoes/ps1-refri.js` (quarto, rua em movimento, geladeira por dentro, caixa). Reaproveita cenários de `ps1-role.js`.
 - Climas de luz (em teste): variável `CLIMA=neon|flash|infra|eclipse|acido` antes do comando; sem ela, vale o pôr do sol. Definidos em `CLIMAS` no `motor/ps1.js` (luz, céu, pontos, paleta). Sombra dura vem do `sol`; interiores fechados usam `sombra: 0`.
 - Corpo, roupa e rosto são facetados: `facetas(geometria, centro)` grava um tom por triângulo.
+- **Luz aprovada: neon duplo** (`neon`, ciano de um lado e rosa do outro). É a favorita; use como padrão com `clima: 'neon'` na situação. Os outros climas são só opções.

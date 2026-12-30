@@ -145,7 +145,7 @@ const CLIMAS = {
   eclipse: { luz: { brilho: 1.9, ambiente: .30, alto: '#ff3a2a', baixo: '#300408', sol: 4.6, cor: '#ff3a1e', dir: [-3.4, 1.7, 1.8], contra: 2.4, contraCor: '#ff8a4a', contraDir: [4, 1.6, -2], neblina: '#8a1412', longe: 60 }, ceu: '#e02818', pontos: ['#ff2a1a', '#ff5a2a', .7], paleta: ['#080206', '#4a0510', '#d4161a', '#ff5a32', '#ffe8c8'], mistura: .55 },
   acido: { luz: { brilho: 1.5, ambiente: .7, alto: '#b8ff3a', baixo: '#4a1a80', sol: 3.2, cor: '#c8ff2a', dir: [3.5, 2, 2.4], contra: 4.2, contraCor: '#a02aff', contraDir: [-4, 1.5, -1], neblina: '#4a7a2a', longe: 70 }, ceu: '#a8e05a', pontos: ['#a02aff', '#c8ff2a', .9], paleta: ['#0c0420', '#4a1a9a', '#58a83a', '#c8f03a', '#fbffd8'], mistura: .38 },
 };
-const LUZ = CLIMAS[typeof __CLIMA__ === 'string' && __CLIMA__ || 'padrao'];
+const LUZ = CLIMAS[typeof __CLIMA__ === 'string' && __CLIMA__ || SIT.clima || 'padrao'];
 const CTX = { facetas, THREE, scene, V, mx, cl, ss, rnd, hash, fbm, hex, mist, tex, T, TX, mat, luz, add, box, plano, cil, rep, tubo: tuboLiso, naMao, sombra, prata, rosa, preto, hemi, sol, ceu, eu, cabeca };
 const DUR = SIT.duracao || 12, cenas = SIT.cenas, mem = CTX.mem = {}, grupos = {}; for (const [k, f] of Object.entries(SIT.lugares)) { const g = grupos[k] = new THREE.Group(); g.visible = false; scene.add(g); f(g, CTX); } if (SIT.objetos) SIT.objetos(CTX);
 if (LUZ.paleta) { pos.uniforms.pal.value = LUZ.paleta.map(h => { const c = new THREE.Color(); const [r, g, b] = hex(h); return c.setRGB(r / 255, g / 255, b / 255, THREE.LinearSRGBColorSpace); }); pos.uniforms.mis.value = LUZ.mistura; } if (LUZ.sat) pos.uniforms.sat.value = LUZ.sat; if (LUZ.ceu) ceu.material.color.set(LUZ.ceu);
